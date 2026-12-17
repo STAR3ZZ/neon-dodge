@@ -337,9 +337,9 @@ function spawnWorldHazard(){
   }
  }
 }
-function addBossShot(angle,speed,type='pulse',curve=0){
+function addBossShot(angle,speed,type='pulse',curve=0,seeker=false){
  const color=(bossProfiles[boss.world]||bossProfiles[0]).color;
- bossShots.push({x:boss.x,y:boss.y+25,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r:type==='blade'?12:type==='fire'?11:9,life:4.5,dead:false,type,curve,color,age:0});
+ bossShots.push({x:boss.x,y:boss.y+25,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r:type==='blade'?12:type==='fire'?11:9,life:4.5,dead:false,type,curve,color,age:0,seeker,turnRate:seeker?1.05:0});
 }
 function fireBossVolley(){
  if(!boss||!player)return;
@@ -349,13 +349,15 @@ function fireBossVolley(){
   const offsets=phaseTwo?[-.24,0,.24]:[0];
   offsets.forEach(a=>addBossShot(base+a,phaseTwo?300:255,'pulse'));
  }else if(boss.world===1){
-  // OVERCLOCK : lames cybernétiques croisées qui balaient plusieurs lignes.
+  // OVERCLOCK : deux lames de flancs et un disque traqueur au centre.
   const offsets=phaseTwo?[-.72,-.34,.34,.72]:[-.48,.48];
   offsets.forEach((a,i)=>addBossShot(base+a,phaseTwo?310:285,'blade',i%2?.18:-.18));
+  addBossShot(base,phaseTwo?330:300,'blade',0,true);
  }else if(boss.world===2){
-  // SINGULARITÉ : projectiles orbitaux dont la trajectoire se courbe en vol.
-  const offsets=phaseTwo?[-.78,-.39,0,.39,.78]:[-.48,0,.48];
-  offsets.forEach((a,i)=>addBossShot(base+a,phaseTwo?250:225,'gravity',(i%2?1:-1)*(phaseTwo?.92:.72)));
+  // SINGULARITÉ : satellites courbés autour d'un noyau gravitationnel traqueur.
+  const offsets=phaseTwo?[-.78,-.39,.39,.78]:[-.48,.48];
+  offsets.forEach((a,i)=>addBossShot(base+a,phaseTwo?250:225,'gravity',(i%2?1:-1)*(phaseTwo?.62:.48)));
+  addBossShot(base,phaseTwo?275:245,'gravity',0,true);
  }else{
   // MAGMA CORE : salves lourdes et larges, plus denses en seconde phase.
   const count=phaseTwo?7:5,spread=phaseTwo?1.02:.72;
@@ -421,6 +423,12 @@ function updateBoss(dt){
    continue;
   }
   if(shot.curve){const a=shot.curve*dt,cs=Math.cos(a),sn=Math.sin(a),vx=shot.vx,vy=shot.vy;shot.vx=vx*cs-vy*sn;shot.vy=vx*sn+vy*cs}
+  if(shot.seeker){
+   const speed=Math.hypot(shot.vx,shot.vy)||1,current=Math.atan2(shot.vy,shot.vx),target=Math.atan2(player.y-shot.y,player.x-shot.x);
+   let delta=Math.atan2(Math.sin(target-current),Math.cos(target-current));
+   delta=Math.max(-shot.turnRate*dt,Math.min(shot.turnRate*dt,delta));
+   const angle=current+delta;shot.vx=Math.cos(angle)*speed;shot.vy=Math.sin(angle)*speed;
+  }
   shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;shot.life-=dt;shot.age+=dt;
   const d=Math.hypot(player.x-shot.x,player.y-shot.y);
   if(pulseTimer>0&&d<=getPulseRadius()+shot.r){
@@ -645,6 +653,7 @@ bossShots.forEach(shot=>{
   x.fillStyle='#ffffff';x.beginPath();x.arc(-2,-2,4,0,Math.PI*2);x.fill();
   x.strokeStyle='#62efff';x.lineWidth=2;x.beginPath();x.arc(0,0,shot.r+7,0,Math.PI*2);x.stroke();
  }
+ if(shot.seeker){x.strokeStyle='#ffffff';x.lineWidth=2;x.globalAlpha=.9;x.beginPath();x.arc(0,0,shot.r+11,shot.age*5,shot.age*5+Math.PI*1.35);x.stroke();x.globalAlpha=1}
  x.restore();
 });
 obstacles.forEach(b=>{x.save();x.translate(b.x+b.w/2,b.y+b.h/2);x.rotate(b.rot);x.shadowBlur=26;x.shadowColor=b.color;
