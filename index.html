@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#080b18">
-<title>NEON DODGE 3.1</title>
+<title>NEON DODGE 3.2</title>
 <style>
 :root{--cyan:#62efff;--pink:#ff4d9d;--gold:#ffd166;--ink:#070a16}
 *{box-sizing:border-box}
@@ -41,7 +41,7 @@ button.secondary{background:#172647;color:#d9e8ff;border:1px solid #82a8e955;box
 <div id="game">
 <canvas id="c" width="520" height="920"></canvas>
 <div class="hud">
- <div class="hudtop"><div><div class="brand">NEON ARCADE // 03.1</div><div class="stats"><span class="pill" id="lives">♥ ♥ ♥</span><span class="pill" id="power">AUCUN BONUS</span></div></div><div><div class="score" id="score">0</div><div class="sub">SCORE</div></div></div>
+ <div class="hudtop"><div><div class="brand">NEON ARCADE // 03.2</div><div class="stats"><span class="pill" id="lives">♥ ♥ ♥</span><span class="pill" id="power">AUCUN BONUS</span></div></div><div><div class="score" id="score">0</div><div class="sub">SCORE</div></div></div>
  <div class="bottom">GLISSE • SOURIS • FLÈCHES POUR BOUGER</div>
 </div>
 <div class="overlay" id="menu"><div class="panel">
@@ -49,7 +49,7 @@ button.secondary{background:#172647;color:#d9e8ff;border:1px solid #82a8e955;box
  <p>Esquive les blocs, collecte les orbes et bats ton record. Choisis ton mode et ton apparence. Collecte les orbes, esquive les blocs et bats ton record.</p>
  <div class="actions"><button id="start">JOUER</button><button class="secondary" id="how">COMMENT JOUER</button></div>
  <div class="menurow"><button class="secondary toggle" id="mode">MODE : CLASSIQUE</button><button class="secondary toggle" id="skin">SKIN : CYAN</button></div><div class="menurow"><button class="secondary toggle" id="sound">SON : ON</button></div>
- <div class="hint" id="bestmenu">RECORD : 0</div><div class="hint" id="daily">DÉFI DU JOUR : CHARGEMENT…</div>
+ <div class="hint" id="bestmenu">RECORD : 0</div><div class="hint" id="daily">DÉFI DU JOUR : CHARGEMENT…</div><div class="hint" id="collection">COLLECTION : 0 / 150 ORBES</div>
 </div></div>
 <div class="overlay hidden" id="pause"><div class="panel"><div class="eyebrow">PAUSE</div><h1>REPRENDS <span>TON SOUFFLE</span></h1><p>La partie est suspendue.</p><div class="actions"><button id="resume">REPRENDRE</button><button class="secondary" id="quit">QUITTER</button></div></div></div>
 <div class="overlay hidden" id="end"><div class="panel"><div class="eyebrow">FIN DE PARTIE</div><h1 id="endtitle">BIEN JOUÉ</h1><div class="result">Score : <strong id="final">0</strong><br>Record : <strong id="record">0</strong><br>Orbes collectées : <strong id="collected">0</strong></div><p id="mission">Encore une partie pour battre ton record ?</p><div class="actions"><button id="retry">REJOUER</button><button class="secondary" id="home">MENU</button></div></div></div>
@@ -58,13 +58,15 @@ button.secondary{background:#172647;color:#d9e8ff;border:1px solid #82a8e955;box
 <script>
 (()=>{
 const c=document.getElementById('c'),x=c.getContext('2d'),W=520,H=920,$=id=>document.getElementById(id);
-let state='menu',player,obstacles=[],orbs=[],particles=[],stars=[],score=0,lives=3,got=0,time=0,spawn=0,orbSpawn=2.5,slow=0,shield=0,combo=0,comboTimer=0,soundOn=true,audio=null,last=0,shake=0,pointer=null,keys={},best=+(localStorage.getItem('nd3best')||0),mode='classic',skinIndex=0;
+let state='menu',player,obstacles=[],orbs=[],particles=[],stars=[],score=0,lives=3,got=0,time=0,spawn=0,orbSpawn=2.5,slow=0,shield=0,combo=0,comboTimer=0,soundOn=true,audio=null,last=0,shake=0,pointer=null,keys={},best=+(localStorage.getItem('nd3best')||0),mode='classic',skinIndex=+(localStorage.getItem('nd3skin')||0),totalOrbs=+(localStorage.getItem('nd3orbs')||0);
 const dayKey=(()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 const dailyTarget=[250,400,550][dayKey.split('-').join('').split('').reduce((a,v)=>a+Number(v),0)%3];
 let dailyDone=localStorage.getItem('nd3daily')===dayKey;
 function refreshMenu(){$('bestmenu').textContent='RECORD : '+best;$('daily').textContent='DÉFI DU JOUR : '+(dailyDone?'✓ VALIDÉ': 'ATTEINS '+dailyTarget+' POINTS')+' • RENOUVELÉ DEMAIN'}
-const skins=[{name:'CYAN',color:'#62efff'},{name:'ROSE',color:'#ff6bb5'},{name:'OR',color:'#ffd166'},{name:'LIME',color:'#a7ff83'}];
+const skins=[{name:'CYAN',color:'#62efff',unlock:0},{name:'ROSE',color:'#ff6bb5',unlock:25},{name:'OR',color:'#ffd166',unlock:75},{name:'LIME',color:'#a7ff83',unlock:150}];
 function skinColor(){return skins[skinIndex].color}
+function unlockedSkins(){return skins.map((v,i)=>({v,i})).filter(o=>totalOrbs>=o.v.unlock)}
+function refreshCollection(){let next=skins.find(v=>totalOrbs<v.unlock);$('collection').textContent='ORBES À VIE : '+totalOrbs+' • '+(next?'PROCHAIN SKIN '+next.name+' À '+next.unlock:'TOUS LES SKINS DÉBLOQUÉS');$('skin').textContent='SKIN : '+skins[skinIndex].name+' ✓'}
 for(let i=0;i<75;i++)stars.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2+0.5,v:Math.random()*35+15});
 const rand=(a,b)=>a+Math.random()*(b-a);
 function beep(f=440,d=.07,type='sine',vol=.035){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.value=vol;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.stop(audio.currentTime+d)}catch(e){}}
@@ -81,7 +83,7 @@ let move=560*dt;if(keys.ArrowLeft||keys.a)player.tx-=move;if(keys.ArrowRight||ke
 let factor=slow>0?.48:1;spawn-=dt;if(spawn<=0){spawnObstacle();spawn=Math.max(.24,.76-time*.006)}orbSpawn-=dt;if(orbSpawn<=0){spawnOrb();orbSpawn=rand(3.2,5.2)}
 obstacles.forEach(b=>{b.x+=b.vx*dt*factor;b.y+=b.vy*dt*factor;b.rot+=b.vr*dt;if(b.x<0||b.x+b.w>W)b.vx*=-1});obstacles=obstacles.filter(b=>b.y<H+100);
 for(let b of obstacles){let cx=Math.max(b.x,Math.min(player.x,b.x+b.w)),cy=Math.max(b.y,Math.min(player.y,b.y+b.h));if(Math.hypot(player.x-cx,player.y-cy)<player.r+1){b.y=H+200;hit()}}
-orbs.forEach(o=>{o.y+=o.vy*dt*factor;o.phase+=dt*4;if(Math.hypot(o.x-player.x,o.y-player.y)<o.r+player.r+3){o.y=H+100;got++;combo++;comboTimer=2.5;score+=35+Math.min(combo,8)*5;puff(o.x,o.y,'#62efff',16);beep(720+combo*35,.08,'sine');if(o.type==='slow'){slow=4;beep(420,.22,'sine')}if(got%5===0){shield=5;beep(1050,.2,'triangle')}}});orbs=orbs.filter(o=>o.y<H+40);
+orbs.forEach(o=>{o.y+=o.vy*dt*factor;o.phase+=dt*4;if(Math.hypot(o.x-player.x,o.y-player.y)<o.r+player.r+3){o.y=H+100;got++;totalOrbs++;localStorage.setItem('nd3orbs',totalOrbs);combo++;comboTimer=2.5;score+=35+Math.min(combo,8)*5;puff(o.x,o.y,'#62efff',16);beep(720+combo*35,.08,'sine');if(o.type==='slow'){slow=4;beep(420,.22,'sine')}if(got%5===0){shield=5;beep(1050,.2,'triangle')}}});orbs=orbs.filter(o=>o.y<H+40);
 for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985;p.vy*=.985;p.life-=dt}particles=particles.filter(p=>p.life>0);
 stars.forEach(s=>{s.y+=s.v*dt*(slow>0?.5:1);if(s.y>H){s.y=0;s.x=Math.random()*W}});
 shake=Math.max(0,shake-dt*32);updateHud()}
@@ -101,11 +103,11 @@ window.addEventListener('keydown',e=>{keys[e.key]=true;if(e.key==='Escape'&&stat
 window.addEventListener('keyup',e=>keys[e.key]=false);
 function resume(){state='playing';show('')}
 $('mode').onclick=()=>{mode=mode==='classic'?'hardcore':'classic';$('mode').textContent='MODE : '+(mode==='classic'?'CLASSIQUE':'HARDCORE')};
-$('skin').onclick=()=>{skinIndex=(skinIndex+1)%skins.length;$('skin').textContent='SKIN : '+skins[skinIndex].name};
+$('skin').onclick=()=>{let available=unlockedSkins(),at=available.findIndex(o=>o.i===skinIndex);skinIndex=available[(at+1)%available.length].i;localStorage.setItem('nd3skin',skinIndex);refreshCollection();beep(680,.07)};
 $('start').onclick=reset;$('retry').onclick=reset;$('resume').onclick=resume;$('quit').onclick=()=>{state='menu';show('menu')};$('home').onclick=()=>{state='menu';refreshMenu();show('menu')};
 $('how').onclick=()=>show('help');$('closehelp').onclick=()=>show('menu');
 $('sound').onclick=()=>{$('sound').textContent='SON : '+(soundOn?'OFF':'ON');soundOn=!soundOn;if(soundOn)beep(650,.08)};
-refreshMenu();requestAnimationFrame(loop);
+if(!skins[skinIndex]||totalOrbs<skins[skinIndex].unlock)skinIndex=0;refreshMenu();refreshCollection();requestAnimationFrame(loop);
 })();
 </script>
 </body></html>
