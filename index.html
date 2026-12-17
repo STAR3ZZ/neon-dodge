@@ -2,154 +2,102 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>NEON DODGE — Prototype 01</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080b18">
+<title>NEON DODGE 2.0</title>
 <style>
-  :root { color-scheme: dark; --cyan:#5ee7ff; --pink:#ff4d9d; --bg:#080b18; }
-  * { box-sizing:border-box; }
-  html,body { margin:0; width:100%; height:100%; overflow:hidden; background:var(--bg); font-family:Inter,system-ui,Arial,sans-serif; }
-  body { display:grid; place-items:center; }
-  #wrap { position:relative; width:min(100vw, 56.25vh); height:min(100vh, 177.78vw); max-width:520px; max-height:920px; background:radial-gradient(ellipse at 50% 20%,#17254b 0%,#0b1026 45%,#070a16 100%); overflow:hidden; }
-  canvas { width:100%; height:100%; display:block; touch-action:none; }
-  .hud { position:absolute; inset:0; pointer-events:none; padding:22px; display:flex; flex-direction:column; }
-  .top { display:flex; justify-content:space-between; align-items:flex-start; }
-  .brand { font-size:12px; letter-spacing:.22em; color:#9fb3d9; font-weight:800; }
-  .scorebox { text-align:right; }
-  .score { font-size:30px; line-height:1; font-weight:900; color:white; text-shadow:0 0 18px #5ee7ff66; }
-  .small { margin-top:5px; font-size:10px; letter-spacing:.16em; color:#8da0c5; }
-  .bottom { margin-top:auto; text-align:center; color:#7183a8; font-size:11px; letter-spacing:.12em; }
-  .overlay { z-index: 10; pointer-events: auto; position:absolute; inset:0; display:grid; place-items:center; padding:28px; background:#050817aa; backdrop-filter:blur(8px); }
-  .panel { width:100%; max-width:360px; text-align:center; padding:30px 24px; border:1px solid #5ee7ff44; border-radius:24px; background:linear-gradient(145deg,#172448ee,#0c1228f2); box-shadow:0 20px 80px #0009,0 0 45px #5ee7ff14; }
-  h1 { margin:0 0 8px; font-size:34px; letter-spacing:.08em; color:white; }
-  h1 span { color:var(--cyan); }
-  p { color:#b5c3df; line-height:1.55; font-size:14px; margin:12px 0 22px; }
-  button { position:relative; z-index:11; pointer-events:auto; touch-action:manipulation; border:0; border-radius:999px; padding:14px 28px; color:#07101e; background:linear-gradient(90deg,var(--cyan),#a1f7ff); font-weight:900; letter-spacing:.12em; cursor:pointer; box-shadow:0 8px 28px #5ee7ff44; }
-  .hint { margin-top:16px; font-size:11px; color:#8295ba; }
-  .hidden { display:none; }
+:root{--cyan:#62efff;--pink:#ff4d9d;--gold:#ffd166;--ink:#070a16}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink);font-family:Inter,system-ui,Arial,sans-serif;color:white}
+body{display:grid;place-items:center}
+#game{position:relative;width:min(100vw,56.25vh);height:min(100vh,177.78vw);max-width:520px;max-height:920px;overflow:hidden;background:radial-gradient(ellipse at 50% 18%,#1b2c57 0%,#0b1129 48%,#060914 100%);touch-action:none}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;inset:0;padding:18px 20px;pointer-events:none;display:flex;flex-direction:column}
+.hudtop{display:flex;justify-content:space-between;align-items:flex-start}
+.brand{font-size:10px;letter-spacing:.22em;color:#a8bddf;font-weight:900}
+.score{font-size:32px;font-weight:950;line-height:1;text-align:right;text-shadow:0 0 18px #62efff66}
+.sub{font-size:9px;color:#91a5ca;letter-spacing:.15em;text-align:right;margin-top:5px}
+.stats{display:flex;gap:8px;margin-top:14px}
+.pill{background:#101a35bb;border:1px solid #8bb9ff2b;border-radius:20px;padding:6px 10px;font-size:10px;color:#b9c9e6}
+.bottom{margin-top:auto;text-align:center;color:#8398bd;font-size:10px;letter-spacing:.13em}
+.overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:24px;background:#030615b9;backdrop-filter:blur(9px)}
+.hidden{display:none!important}
+.panel{width:100%;max-width:370px;padding:27px 23px;text-align:center;border-radius:25px;border:1px solid #62efff55;background:linear-gradient(145deg,#19284eee,#0b1229f5);box-shadow:0 22px 80px #000b,0 0 45px #62efff18}
+.eyebrow{font-size:10px;letter-spacing:.24em;color:#a6badb;font-weight:900}
+h1{font-size:35px;letter-spacing:.07em;margin:8px 0;color:#fff}
+h1 span{color:var(--cyan);text-shadow:0 0 22px #62efff77}
+p{font-size:13px;line-height:1.55;color:#b9c8e3;margin:12px 0 20px}
+button{border:0;border-radius:999px;padding:13px 22px;font-weight:950;letter-spacing:.12em;background:linear-gradient(90deg,var(--cyan),#b0faff);color:#07101d;cursor:pointer;touch-action:manipulation;box-shadow:0 8px 28px #62efff44}
+button.secondary{background:#172647;color:#d9e8ff;border:1px solid #82a8e955;box-shadow:none}
+.actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.hint{font-size:10px;color:#8195b9;margin-top:15px}
+.menurow{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.toggle{font-size:10px;padding:8px 12px}
+.result{font-size:14px;color:#c4d2ec;line-height:1.8}
+.result strong{color:white}
 </style>
 </head>
 <body>
-<div id="wrap">
-  <canvas id="game" width="520" height="920" aria-label="Jeu Neon Dodge"></canvas>
-  <div class="hud">
-    <div class="top">
-      <div class="brand">STUDIO // PROTOTYPE 01</div>
-      <div class="scorebox"><div class="score" id="score">0</div><div class="small">SCORE</div></div>
-    </div>
-    <div class="bottom">GLISSE / FLÈCHES POUR BOUGER</div>
-  </div>
-  <div class="overlay" id="start">
-    <div class="panel">
-      <div class="brand">UN JEU • UNE RÈGLE • SURVIS</div>
-      <h1>NEON <span>DODGE</span></h1>
-      <p>Les blocs arrivent de partout. Esquive-les le plus longtemps possible et bats ton record.</p>
-      <button id="play">JOUER</button>
-      <div class="hint">Déplacement : souris, doigt ou flèches du clavier</div>
-    </div>
-  </div>
-  <div class="overlay hidden" id="over">
-    <div class="panel">
-      <div class="brand">FIN DE PARTIE</div>
-      <h1 id="endTitle">BIEN JOUÉ</h1>
-      <p>Score : <strong id="finalScore">0</strong><br>Record : <strong id="bestScore">0</strong></p>
-      <button id="again">REJOUER</button>
-      <div class="hint">Une partie de plus ?</div>
-    </div>
-  </div>
+<div id="game">
+<canvas id="c" width="520" height="920"></canvas>
+<div class="hud">
+ <div class="hudtop"><div><div class="brand">NEON ARCADE // 02.0</div><div class="stats"><span class="pill" id="lives">♥ ♥ ♥</span><span class="pill" id="power">AUCUN BONUS</span></div></div><div><div class="score" id="score">0</div><div class="sub">SCORE</div></div></div>
+ <div class="bottom">GLISSE • SOURIS • FLÈCHES POUR BOUGER</div>
+</div>
+<div class="overlay" id="menu"><div class="panel">
+ <div class="eyebrow">UN ARCADE GAME • SURVIS • PROGRESSE</div><h1>NEON <span>DODGE</span></h1>
+ <p>Esquive les blocs, collecte les orbes et bats ton record. Trois vies, des bonus et une difficulté qui grimpe avec ton score.</p>
+ <div class="actions"><button id="start">JOUER</button><button class="secondary" id="how">COMMENT JOUER</button></div>
+ <div class="menurow"><button class="secondary toggle" id="sound">SON : ON</button></div>
+ <div class="hint" id="bestmenu">RECORD : 0</div>
+</div></div>
+<div class="overlay hidden" id="pause"><div class="panel"><div class="eyebrow">PAUSE</div><h1>REPRENDS <span>TON SOUFFLE</span></h1><p>La partie est suspendue.</p><div class="actions"><button id="resume">REPRENDRE</button><button class="secondary" id="quit">QUITTER</button></div></div></div>
+<div class="overlay hidden" id="end"><div class="panel"><div class="eyebrow">FIN DE PARTIE</div><h1 id="endtitle">BIEN JOUÉ</h1><div class="result">Score : <strong id="final">0</strong><br>Record : <strong id="record">0</strong><br>Orbes collectées : <strong id="collected">0</strong></div><p id="mission">Encore une partie pour battre ton record ?</p><div class="actions"><button id="retry">REJOUER</button><button class="secondary" id="home">MENU</button></div></div></div>
+<div class="overlay hidden" id="help"><div class="panel"><div class="eyebrow">RÈGLES</div><h1>COMMENT <span>JOUER</span></h1><p>Déplace ton orbite bleue avec la souris, ton doigt ou les flèches. Évite les blocs roses et orange. Ramasse les orbes cyan pour gagner des points. Les boucliers absorbent un choc ; le ralentissement te donne un répit.</p><button id="closehelp">COMPRIS</button></div></div>
 </div>
 <script>
-(() => {
-  const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
-  const scoreEl = document.getElementById('score');
-  const startEl = document.getElementById('start'), overEl = document.getElementById('over');
-  const W=520,H=920;
-  let state='ready', player, blocks=[], particles=[], score=0, best=Number(localStorage.getItem('neonDodgeBest')||0);
-  let last=0, spawn=0, pointerX=null, keys={}, shake=0, elapsed=0;
-  const rand=(a,b)=>a+Math.random()*(b-a);
-  function reset(){
-    player={x:W/2,y:H-150,r:17,targetX:W/2};
-    blocks=[]; particles=[]; score=0; elapsed=0; spawn=0; shake=0;
-    scoreEl.textContent='0'; state='playing'; startEl.classList.add('hidden'); overEl.classList.add('hidden');
-  }
-  function burst(x,y,color,n=12){
-    for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2,s=rand(1,5); particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(.25,.7),max:.7,color});}
-  }
-  function endGame(){
-    if(state!=='playing')return;
-    state='over'; burst(player.x,player.y,'#5ee7ff',32);
-    best=Math.max(best,Math.floor(score)); localStorage.setItem('neonDodgeBest',best);
-    document.getElementById('finalScore').textContent=Math.floor(score);
-    document.getElementById('bestScore').textContent=best;
-    overEl.classList.remove('hidden');
-  }
-  function spawnBlock(){
-    const size=rand(28,66), fromTop=Math.random()<.78;
-    const x=rand(25,W-25-size);
-    blocks.push({x,y:fromTop?-size:rand(80,H*.62),w:size,h:size,vx:rand(-45,45),vy:rand(220,330)+elapsed*4,rot:rand(0,Math.PI),vr:rand(-1.5,1.5),color:Math.random()<.5?'#ff4d9d':'#ffb84d'});
-  }
-  function update(dt){
-    if(state!=='playing')return;
-    elapsed+=dt; score+=dt*10; scoreEl.textContent=Math.floor(score);
-    const speed=520;
-    if(keys.ArrowLeft||keys.a) player.targetX-=speed*dt;
-    if(keys.ArrowRight||keys.d) player.targetX+=speed*dt;
-    if(pointerX!==null) player.targetX=pointerX;
-    player.targetX=Math.max(24,Math.min(W-24,player.targetX));
-    player.x+=(player.targetX-player.x)*Math.min(1,dt*13);
-    spawn-=dt;
-    if(spawn<=0){spawnBlock();spawn=Math.max(.24,.78-elapsed*.008);}
-    for(const b of blocks){b.x+=b.vx*dt;b.y+=b.vy*dt;b.rot+=b.vr*dt;}
-    blocks=blocks.filter(b=>b.y<H+100);
-    for(const b of blocks){
-      const cx=Math.max(b.x,Math.min(player.x,b.x+b.w)), cy=Math.max(b.y,Math.min(player.y,b.y+b.h));
-      if(Math.hypot(player.x-cx,player.y-cy)<player.r+2){shake=12;endGame();break;}
-    }
-    for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.life-=dt;p.vx*=.98;p.vy*=.98;}
-    particles=particles.filter(p=>p.life>0); shake=Math.max(0,shake-dt*30);
-  }
-  function draw(){
-    ctx.save();
-    if(shake)ctx.translate(rand(-shake,shake),rand(-shake,shake));
-    ctx.clearRect(0,0,W,H);
-    // subtle grid
-    ctx.strokeStyle='#8aa8ff0d';ctx.lineWidth=1;
-    for(let x=0;x<W;x+=52){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
-    for(let y=0;y<H;y+=52){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
-    // ambient stars
-    for(let i=0;i<38;i++){const x=(i*137)%W,y=(i*239+performance.now()*.012)%H;ctx.fillStyle='#9acbff55';ctx.fillRect(x,y,2,2);}
-    for(const b of blocks){
-      ctx.save();ctx.translate(b.x+b.w/2,b.y+b.h/2);ctx.rotate(b.rot);
-      ctx.shadowBlur=22;ctx.shadowColor=b.color;ctx.fillStyle=b.color;
-      ctx.fillRect(-b.w/2,-b.h/2,b.w,b.h);
-      ctx.fillStyle='#ffffff55';ctx.fillRect(-b.w/2,-b.h/2,b.w,4);
-      ctx.restore();
-    }
-    for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
-    if(player && state==='playing'){
-      ctx.shadowBlur=30;ctx.shadowColor='#5ee7ff';ctx.fillStyle='#5ee7ff';ctx.beginPath();ctx.arc(player.x,player.y,player.r,0,Math.PI*2);ctx.fill();
-      ctx.shadowBlur=0;ctx.fillStyle='#effcff';ctx.beginPath();ctx.arc(player.x-5,player.y-5,5,0,Math.PI*2);ctx.fill();
-      ctx.strokeStyle='#5ee7ff66';ctx.lineWidth=2;ctx.beginPath();ctx.arc(player.x,player.y,player.r+9,0,Math.PI*2);ctx.stroke();
-    }
-    ctx.restore();
-    requestAnimationFrame(loop);
-  }
-  function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;update(dt);draw();}
-  function setPointer(e){const r=canvas.getBoundingClientRect();pointerX=(e.clientX-r.left)/r.width*W;}
-  canvas.addEventListener('pointermove',e=>{if(state==='playing')setPointer(e);});
-  canvas.addEventListener('pointerdown',e=>{if(state==='playing')setPointer(e);});
-  window.addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();});
-  window.addEventListener('keyup',e=>keys[e.key]=false);
-  
-  const playButton = document.getElementById('play');
-  const againButton = document.getElementById('again');
-  playButton.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); reset(); });
-  againButton.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); reset(); });
-  // Fallback for embedded previews that handle pointer events differently.
-  playButton.addEventListener('pointerup', (e) => { if (state !== 'playing') { e.preventDefault(); reset(); } });
-  againButton.addEventListener('pointerup', (e) => { if (state !== 'playing') { e.preventDefault(); reset(); } });
-
-  requestAnimationFrame(loop);
+(()=>{
+const c=document.getElementById('c'),x=c.getContext('2d'),W=520,H=920,$=id=>document.getElementById(id);
+let state='menu',player,obstacles=[],orbs=[],particles=[],stars=[],score=0,lives=3,got=0,time=0,spawn=0,orbSpawn=2.5,slow=0,shield=0,combo=0,comboTimer=0,soundOn=true,audio=null,last=0,shake=0,pointer=null,keys={},best=+(localStorage.getItem('nd2best')||0);
+for(let i=0;i<75;i++)stars.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2+0.5,v:Math.random()*35+15});
+const rand=(a,b)=>a+Math.random()*(b-a);
+function beep(f=440,d=.07,type='sine',vol=.035){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.value=vol;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.stop(audio.currentTime+d)}catch(e){}}
+function show(id){['menu','pause','end','help'].forEach(k=>$(k).classList.toggle('hidden',k!==id))}
+function updateHud(){$('score').textContent=Math.floor(score);$('lives').textContent='♥ '.repeat(lives).trim()||'—';$('power').textContent=shield>0?'BOUCLIER':slow>0?'RALENTI':'AUCUN BONUS'}
+function reset(){player={x:W/2,y:H-145,r:16,tx:W/2,inv:0};obstacles=[];orbs=[];particles=[];score=0;lives=3;got=0;time=0;spawn=.5;orbSpawn=2.2;slow=0;shield=0;combo=0;comboTimer=0;shake=0;state='playing';show('');updateHud();beep(620,.1)}
+function puff(px,py,color,n=14){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=rand(45,230);particles.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(.25,.75),max:.75,color,r:rand(2,5)})}}
+function spawnObstacle(){let size=rand(28,66),type=Math.random();obstacles.push({x:rand(20,W-size-20),y:-size,w:size,h:size,vx:rand(-45,45),vy:rand(230,340)+time*3.1,rot:rand(0,6),vr:rand(-2,2),color:type<.5?'#ff4d9d':'#ffb84d',kind:type<.16?'drifter':'block'})}
+function spawnOrb(){orbs.push({x:rand(34,W-34),y:-25,r:11,vy:rand(210,280)+time*1.5,phase:rand(0,6)})}
+function hit(){if(player.inv>0)return;if(shield>0){shield=0;player.inv=1;puff(player.x,player.y,'#62efff',24);beep(900,.16,'triangle');return}lives--;player.inv=1.2;shake=13;puff(player.x,player.y,'#ff4d9d',22);beep(150,.22,'sawtooth');updateHud();if(lives<=0)finish()}
+function finish(){state='end';let n=Math.floor(score);if(n>best){best=n;localStorage.setItem('nd2best',best);$('endtitle').textContent='NOUVEAU RECORD'}else $('endtitle').textContent='BIEN JOUÉ';$('final').textContent=n;$('record').textContent=best;$('collected').textContent=got;$('mission').textContent=got>=8?'Belle récolte ! Tu maîtrises les orbes.':'Astuce : les orbes cyan valent des points bonus.';show('end');beep(220,.3,'triangle')}
+function update(dt){if(state!=='playing')return;time+=dt;score+=dt*(10+Math.min(12,time*.22));if(player.inv>0)player.inv-=dt;if(shield>0)shield-=dt;if(slow>0)slow-=dt;if(comboTimer>0)comboTimer-=dt;else combo=0;
+let move=560*dt;if(keys.ArrowLeft||keys.a)player.tx-=move;if(keys.ArrowRight||keys.d)player.tx+=move;if(pointer!==null)player.tx=pointer;player.tx=Math.max(24,Math.min(W-24,player.tx));player.x+=(player.tx-player.x)*Math.min(1,dt*14);
+let factor=slow>0?.48:1;spawn-=dt;if(spawn<=0){spawnObstacle();spawn=Math.max(.24,.76-time*.006)}orbSpawn-=dt;if(orbSpawn<=0){spawnOrb();orbSpawn=rand(3.2,5.2)}
+obstacles.forEach(b=>{b.x+=b.vx*dt*factor;b.y+=b.vy*dt*factor;b.rot+=b.vr*dt;if(b.x<0||b.x+b.w>W)b.vx*=-1});obstacles=obstacles.filter(b=>b.y<H+100);
+for(let b of obstacles){let cx=Math.max(b.x,Math.min(player.x,b.x+b.w)),cy=Math.max(b.y,Math.min(player.y,b.y+b.h));if(Math.hypot(player.x-cx,player.y-cy)<player.r+1){b.y=H+200;hit()}}
+orbs.forEach(o=>{o.y+=o.vy*dt*factor;o.phase+=dt*4;if(Math.hypot(o.x-player.x,o.y-player.y)<o.r+player.r+3){o.y=H+100;got++;combo++;comboTimer=2.5;score+=35+Math.min(combo,8)*5;puff(o.x,o.y,'#62efff',16);beep(720+combo*35,.08,'sine');if(got%5===0){shield=5;beep(1050,.2,'triangle')}}});orbs=orbs.filter(o=>o.y<H+40);
+for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985;p.vy*=.985;p.life-=dt}particles=particles.filter(p=>p.life>0);
+stars.forEach(s=>{s.y+=s.v*dt*(slow>0?.5:1);if(s.y>H){s.y=0;s.x=Math.random()*W}});
+shake=Math.max(0,shake-dt*32);updateHud()}
+function draw(){x.save();if(shake)x.translate(rand(-shake,shake),rand(-shake,shake));x.clearRect(0,0,W,H);
+let g=x.createRadialGradient(W/2,120,20,W/2,460,700);g.addColorStop(0,'#192b55');g.addColorStop(1,'#070a17');x.fillStyle=g;x.fillRect(0,0,W,H);
+x.strokeStyle='#8aa8ff0b';for(let xx=0;xx<W;xx+=52){x.beginPath();x.moveTo(xx,0);x.lineTo(xx,H);x.stroke()}for(let yy=0;yy<H;yy+=52){x.beginPath();x.moveTo(0,yy);x.lineTo(W,yy);x.stroke()}
+stars.forEach(s=>{x.globalAlpha=.25+s.s*.12;x.fillStyle='#b9d9ff';x.fillRect(s.x,s.y,s.s,s.s)});x.globalAlpha=1;
+obstacles.forEach(b=>{x.save();x.translate(b.x+b.w/2,b.y+b.h/2);x.rotate(b.rot);x.shadowBlur=22;x.shadowColor=b.color;x.fillStyle=b.color;x.fillRect(-b.w/2,-b.h/2,b.w,b.h);x.fillStyle='#ffffff55';x.fillRect(-b.w/2,-b.h/2,b.w,4);x.restore()});
+orbs.forEach(o=>{x.save();x.shadowBlur=25;x.shadowColor='#62efff';x.fillStyle='#62efff';x.beginPath();x.arc(o.x,o.y,o.r+Math.sin(o.phase)*2,0,Math.PI*2);x.fill();x.fillStyle='white';x.beginPath();x.arc(o.x-3,o.y-3,3,0,Math.PI*2);x.fill();x.restore()});
+particles.forEach(p=>{x.globalAlpha=Math.max(0,p.life/p.max);x.fillStyle=p.color;x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fill()});x.globalAlpha=1;
+if(player&&state==='playing'){x.save();if(player.inv>0&&Math.floor(time*15)%2===0)x.globalAlpha=.35;x.shadowBlur=32;x.shadowColor='#62efff';x.fillStyle='#62efff';x.beginPath();x.arc(player.x,player.y,player.r,0,Math.PI*2);x.fill();x.shadowBlur=0;x.fillStyle='white';x.beginPath();x.arc(player.x-5,player.y-5,5,0,Math.PI*2);x.fill();x.strokeStyle=shield>0?'#ffd166':'#62efff77';x.lineWidth=3;x.beginPath();x.arc(player.x,player.y,player.r+(shield>0?13:8),0,Math.PI*2);x.stroke();x.restore()}
+x.restore();requestAnimationFrame(loop)}
+function loop(t){let dt=Math.min(.033,(t-last)/1000||0);last=t;update(dt);draw()}
+function setPointer(e){let r=c.getBoundingClientRect();pointer=(e.clientX-r.left)/r.width*W}
+c.addEventListener('pointermove',e=>{if(state==='playing')setPointer(e)});c.addEventListener('pointerdown',e=>{if(state==='playing')setPointer(e)});
+window.addEventListener('keydown',e=>{keys[e.key]=true;if(e.key==='Escape'&&state==='playing'){state='pause';show('pause')}else if(e.key==='Escape'&&state==='pause')resume();if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});
+window.addEventListener('keyup',e=>keys[e.key]=false);
+function resume(){state='playing';show('')}
+$('start').onclick=reset;$('retry').onclick=reset;$('resume').onclick=resume;$('quit').onclick=()=>{state='menu';show('menu')};$('home').onclick=()=>{state='menu';$('bestmenu').textContent='RECORD : '+best;show('menu')};
+$('how').onclick=()=>show('help');$('closehelp').onclick=()=>show('menu');
+$('sound').onclick=()=>{$('sound').textContent='SON : '+(soundOn?'OFF':'ON');soundOn=!soundOn;if(soundOn)beep(650,.08)};
+$('bestmenu').textContent='RECORD : '+best;requestAnimationFrame(loop);
 })();
 </script>
-</body>
-</html>
+</body></html>
