@@ -347,7 +347,7 @@ function fireBossVolley(){
  if(boss.world===0){
   // SENTINEL : tirs d'énergie précisément dirigés, puis éventail serré.
   const offsets=phaseTwo?[-.24,0,.24]:[0];
-  offsets.forEach(a=>addBossShot(base+a,phaseTwo?300:255,'pulse'));
+  offsets.forEach(a=>addBossShot(base+a,phaseTwo?300:255,'pulse',0,Math.abs(a)<.001));
  }else if(boss.world===1){
   // OVERCLOCK : deux lames de flancs et un disque traqueur au centre.
   const offsets=phaseTwo?[-.72,-.34,.34,.72]:[-.48,.48];
