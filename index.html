@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#080b18">
-<title>NEON DODGE 3.4</title>
+<title>NEON DODGE 3.5</title>
 <style>
 :root{--cyan:#62efff;--pink:#ff4d9d;--gold:#ffd166;--ink:#070a16}
 *{box-sizing:border-box}
@@ -43,23 +43,35 @@ button.secondary{background:#172647;color:#d9e8ff;border:1px solid #82a8e955;box
 .skin-card button{font-size:9px;padding:8px 10px;margin-top:8px;width:100%;letter-spacing:.08em}
 #locker .panel{max-height:90%;overflow-y:auto}
 .crystal-total{color:#ffd166;font-size:12px;font-weight:900;letter-spacing:.12em}
+.mission-list{display:grid;gap:9px;text-align:left;margin:15px 0;max-height:48vh;overflow:auto}
+.mission-card{background:#0a1430;border:1px solid #7899c455;border-radius:14px;padding:12px}
+.mission-head{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:900}
+.mission-desc{font-size:10px;color:#a9bddc;margin:5px 0 9px}
+.mission-progress{height:6px;border-radius:8px;background:#263451;overflow:hidden}
+.mission-progress i{display:block;height:100%;background:linear-gradient(90deg,#62efff,#a7ff83);width:0}
+.mission-card button{font-size:9px;padding:8px 12px;margin-top:9px}
+.achievement-list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.achievement{font-size:9px;padding:7px 9px;border-radius:12px;background:#101b35;border:1px solid #ffd16655;color:#ffd166}
+.achievement.locked{color:#7788a7;border-color:#53617a55;filter:grayscale(1)}
+
 </style>
 </head>
 <body>
 <div id="game">
 <canvas id="c" width="520" height="920"></canvas>
 <div class="hud">
- <div class="hudtop"><div><div class="brand">NEON ARCADE // 03.4</div><div class="stats"><span class="pill" id="lives">♥ ♥ ♥</span><span class="pill" id="power">AUCUN BONUS</span></div></div><div><div class="score" id="score">0</div><div class="sub">SCORE</div></div></div>
+ <div class="hudtop"><div><div class="brand">NEON ARCADE // 03.5</div><div class="stats"><span class="pill" id="lives">♥ ♥ ♥</span><span class="pill" id="power">AUCUN BONUS</span></div></div><div><div class="score" id="score">0</div><div class="sub">SCORE</div></div></div>
  <div class="bottom">GLISSE • SOURIS • FLÈCHES POUR BOUGER</div>
 </div>
 <div class="overlay" id="menu"><div class="panel">
  <div class="eyebrow">UN ARCADE GAME • SURVIS • PROGRESSE</div><h1>NEON <span>DODGE</span></h1>
  <p>Esquive les blocs, collecte les orbes et bats ton record. Choisis ton mode et ton personnage. Ramasse des cristaux pendant tes runs pour acheter de nouveaux héros.</p>
  <div class="actions"><button id="start">JOUER</button><button class="secondary" id="how">COMMENT JOUER</button></div>
- <div class="menurow"><button class="secondary toggle" id="mode">MODE : CLASSIQUE</button><button class="secondary toggle" id="skin">SKIN : CYAN</button></div><div class="menurow"><button class="secondary toggle" id="locker">MON CASIER</button><button class="secondary toggle" id="sound">SON : ON</button></div>
- <div class="hint" id="bestmenu">RECORD : 0</div><div class="hint" id="daily">DÉFI DU JOUR : CHARGEMENT…</div><div class="hint" id="collection">BOUTIQUE : COLLECTION DE PERSONNAGES</div>
+ <div class="menurow"><button class="secondary toggle" id="mode">MODE : CLASSIQUE</button><button class="secondary toggle" id="skin">SKIN : CYAN</button></div><div class="menurow"><button class="secondary toggle" id="locker">MON CASIER</button><button class="secondary toggle" id="missionsBtn">MISSIONS</button></div>
+ <div class="menurow"><button class="secondary toggle" id="sound">SON : ON</button></div><div class="hint" id="bestmenu">RECORD : 0</div><div class="hint" id="daily">DÉFI DU JOUR : CHARGEMENT…</div><div class="hint" id="collection">BOUTIQUE : COLLECTION DE PERSONNAGES</div>
 </div></div>
-<div class="overlay hidden" id="lockerView"><div class="panel" id="locker"><div class="eyebrow">TA COLLECTION</div><h1>MON <span>CASIER</span></h1><div class="crystal-total" id="lockerCrystals">✦ 0 CRISTAUX</div><p>Retrouve tes personnages débloqués et ceux qu'il te reste à obtenir.</p><div class="locker-grid" id="lockerGrid"></div><button class="secondary" id="closeLocker">RETOUR AU MENU</button></div></div>
+<div class="overlay hidden" id="lockerView"><div class="panel" id="locker"><div class="eyebrow">TA COLLECTION</div><h1>MON <span>CASIER</span></h1><div class="crystal-total" id="lockerCrystals">✦ 0 CRISTAUX</div><p>Retrouve tes personnages débloqués et ceux qu'il te reste à obtenir.</p><div class="locker-grid" id="lockerGrid"></div><div class="eyebrow">SUCCÈS PERMANENTS</div><div class="achievement-list" id="achievementList"></div><button class="secondary" id="closeLocker">RETOUR AU MENU</button></div></div>
+<div class="overlay hidden" id="missionsView"><div class="panel"><div class="eyebrow">OBJECTIFS QUOTIDIENS</div><h1>TES <span>MISSIONS</span></h1><div class="crystal-total" id="missionWallet">✦ 0 CRISTAUX</div><div class="mission-list" id="missionList"></div><button class="secondary" id="closeMissions">RETOUR</button></div></div>
 <div class="overlay hidden" id="pause"><div class="panel"><div class="eyebrow">PAUSE</div><h1>REPRENDS <span>TON SOUFFLE</span></h1><p>La partie est suspendue.</p><div class="actions"><button id="resume">REPRENDRE</button><button class="secondary" id="quit">QUITTER</button></div></div></div>
 <div class="overlay hidden" id="end"><div class="panel"><div class="eyebrow">FIN DE PARTIE</div><h1 id="endtitle">BIEN JOUÉ</h1><div class="result">Score : <strong id="final">0</strong><br>Record : <strong id="record">0</strong><br>Orbes collectées : <strong id="collected">0</strong></div><p id="mission">Encore une partie pour battre ton record ?</p><div class="actions"><button id="retry">REJOUER</button><button class="secondary" id="home">MENU</button></div></div></div>
 <div class="overlay hidden" id="help"><div class="panel"><div class="eyebrow">RÈGLES</div><h1>COMMENT <span>JOUER</span></h1><p>Déplace ton orbite bleue avec la souris, ton doigt ou les flèches. Évite les blocs roses et orange. Ramasse les orbes cyan pour gagner des points. Les orbes dorées ralentissent les obstacles. Un bouclier apparaît toutes les cinq orbes.</p><button id="closehelp">COMPRIS</button></div></div>
@@ -67,10 +79,24 @@ button.secondary{background:#172647;color:#d9e8ff;border:1px solid #82a8e955;box
 <script>
 (()=>{
 const c=document.getElementById('c'),x=c.getContext('2d'),W=520,H=920,$=id=>document.getElementById(id);
-let state='menu',player,obstacles=[],orbs=[],particles=[],stars=[],score=0,lives=3,got=0,time=0,spawn=0,orbSpawn=2.5,slow=0,shield=0,combo=0,comboTimer=0,soundOn=true,audio=null,last=0,shake=0,pointer=null,keys={},best=+(localStorage.getItem('nd3best')||0),mode='classic',skinIndex=+(localStorage.getItem('nd3skin')||0),totalOrbs=+(localStorage.getItem('nd3orbs')||0),crystals=+(localStorage.getItem('nd3crystals')||0),ownedSkins=JSON.parse(localStorage.getItem('nd3owned')||'[0]');
+let state='menu',player,obstacles=[],orbs=[],particles=[],trails=[],stars=[],score=0,lives=3,got=0,time=0,spawn=0,orbSpawn=2.5,slow=0,shield=0,combo=0,comboTimer=0,soundOn=true,audio=null,last=0,shake=0,pointer=null,keys={},best=+(localStorage.getItem('nd3best')||0),mode='classic',skinIndex=+(localStorage.getItem('nd3skin')||0),totalOrbs=+(localStorage.getItem('nd3orbs')||0),crystals=+(localStorage.getItem('nd3crystals')||0),ownedSkins=JSON.parse(localStorage.getItem('nd3owned')||'[0]');
 const dayKey=(()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 const dailyTarget=[250,400,550][dayKey.split('-').join('').split('').reduce((a,v)=>a+Number(v),0)%3];
 let dailyDone=localStorage.getItem('nd3daily')===dayKey;
+const missionDefs=[{id:'score',name:'CHASSE AU SCORE',desc:'Atteins 300 points dans une partie.',goal:300,reward:12,unit:'pts'},{id:'orbs',name:'COLLECTEUR',desc:'Ramasse 8 orbes dans une partie.',goal:8,reward:10,unit:'orbes'},{id:'survive',name:'SURVIVANT',desc:'Survis 45 secondes dans une partie.',goal:45,reward:15,unit:'s'}];
+let missionData=JSON.parse(localStorage.getItem('nd35missions')||'null');
+if(!missionData||missionData.day!==dayKey){missionData={day:dayKey,claimed:[],progress:{}};localStorage.setItem('nd35missions',JSON.stringify(missionData))}
+let achievements=JSON.parse(localStorage.getItem('nd35achievements')||'{}');
+function saveAchievements(){localStorage.setItem('nd35achievements',JSON.stringify(achievements))}
+function unlockAchievement(id){if(!achievements[id]){achievements[id]=true;saveAchievements();beep(1050,.18,'triangle')}}
+function updateAchievements(){if(totalOrbs>=25)unlockAchievement('collector');if(best>=500)unlockAchievement('highscore');if(ownedSkins.length>=2)unlockAchievement('firstskin');if(best>=1000)unlockAchievement('legend')}
+function missionProgress(id){return missionData.progress[id]||0}
+function refreshMissions(){
+ $('missionWallet').textContent='✦ '+crystals+' CRISTAUX';
+ $('missionList').innerHTML=missionDefs.map(m=>{let p=Math.min(m.goal,missionProgress(m.id)),done=p>=m.goal,claimed=missionData.claimed.includes(m.id);return '<div class="mission-card"><div class="mission-head"><span>'+m.name+'</span><span>+'+m.reward+' ✦</span></div><div class="mission-desc">'+m.desc+' • '+p+'/'+m.goal+' '+m.unit+'</div><div class="mission-progress"><i style="width:'+(p/m.goal*100)+'%"></i></div><button class="'+(done&&!claimed?'':'secondary')+'" data-claim="'+m.id+'" '+(!done||claimed?'disabled':'')+'>'+(claimed?'RÉCOMPENSE RÉCUPÉRÉE':done?'RÉCUPÉRER '+m.reward+' ✦':'EN COURS')+'</button></div>'}).join('');
+}
+function updateMissionProgress(){missionData.progress.score=Math.max(missionProgress('score'),Math.floor(score));missionData.progress.orbs=Math.max(missionProgress('orbs'),got);missionData.progress.survive=Math.max(missionProgress('survive'),Math.floor(time));localStorage.setItem('nd35missions',JSON.stringify(missionData))}
+
 function refreshMenu(){$('bestmenu').textContent='RECORD : '+best;$('daily').textContent='DÉFI DU JOUR : '+(dailyDone?'✓ VALIDÉ': 'ATTEINS '+dailyTarget+' POINTS')+' • RENOUVELÉ DEMAIN'}
 const skins=[{name:'PULSE',color:'#62efff',shape:'orb',cost:0},{name:'COMET',color:'#ff6bb5',shape:'comet',cost:25},{name:'SPECTRE',color:'#ffd166',shape:'hex',cost:60},{name:'NOVA',color:'#a7ff83',shape:'star',cost:120}];
 function skinColor(){return skins[skinIndex].color}
@@ -89,21 +115,21 @@ function refreshLocker(){
 for(let i=0;i<75;i++)stars.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2+0.5,v:Math.random()*35+15});
 const rand=(a,b)=>a+Math.random()*(b-a);
 function beep(f=440,d=.07,type='sine',vol=.035){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.value=vol;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.stop(audio.currentTime+d)}catch(e){}}
-function show(id){['menu','pause','end','help','lockerView'].forEach(k=>$(k).classList.toggle('hidden',k!==id))}
+function show(id){['menu','pause','end','help','lockerView','missionsView'].forEach(k=>$(k).classList.toggle('hidden',k!==id))}
 function updateHud(){$('score').textContent=Math.floor(score);$('lives').textContent='♥ '.repeat(lives).trim()||'—';$('power').textContent=shield>0?'BOUCLIER':slow>0?'RALENTI':'AUCUN BONUS'}
-function reset(){player={x:W/2,y:H-145,r:16,tx:W/2,inv:0};obstacles=[];orbs=[];particles=[];score=0;lives=mode==='hardcore'?1:3;got=0;time=0;spawn=.5;orbSpawn=2.2;slow=0;shield=0;combo=0;comboTimer=0;shake=0;state='playing';show('');updateHud();beep(620,.1)}
+function reset(){player={x:W/2,y:H-145,r:16,tx:W/2,inv:0};obstacles=[];orbs=[];particles=[];trails=[];score=0;lives=mode==='hardcore'?1:3;got=0;time=0;spawn=.5;orbSpawn=2.2;slow=0;shield=0;combo=0;comboTimer=0;shake=0;state='playing';show('');updateHud();beep(620,.1)}
 function puff(px,py,color,n=14){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=rand(45,230);particles.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(.25,.75),max:.75,color,r:rand(2,5)})}}
 function spawnObstacle(){let size=rand(28,66),type=Math.random();obstacles.push({x:rand(20,W-size-20),y:-size,w:size,h:size,vx:rand(-45,45),vy:rand(230,340)+time*3.1,rot:rand(0,6),vr:rand(-2,2),color:type<.5?'#ff4d9d':'#ffb84d',kind:type<.16?'drifter':'block'})}
 function spawnOrb(){let type=Math.random()<.2?'slow':'score';orbs.push({x:rand(34,W-34),y:-25,r:11,vy:rand(210,280)+time*1.5,phase:rand(0,6),type})}
 function hit(){if(player.inv>0)return;if(shield>0){shield=0;player.inv=1;puff(player.x,player.y,'#62efff',24);beep(900,.16,'triangle');return}lives--;player.inv=1.2;shake=13;puff(player.x,player.y,'#ff4d9d',22);beep(150,.22,'sawtooth');updateHud();if(lives<=0)finish()}
-function finish(){state='end';let n=Math.floor(score);if(n>=dailyTarget&&!dailyDone){dailyDone=true;localStorage.setItem('nd3daily',dayKey)}if(n>best){best=n;localStorage.setItem('nd3best',best);$('endtitle').textContent='NOUVEAU RECORD'}else $('endtitle').textContent='BIEN JOUÉ';$('final').textContent=n;$('record').textContent=best;$('collected').textContent=got;$('mission').textContent=dailyDone?'Défi quotidien validé ! Reviens demain pour le prochain.':'Défi du jour : '+dailyTarget+' points. '+(n>=dailyTarget?'Bravo !':'Tu peux encore y arriver !');show('end');refreshMenu();refreshCollection();beep(220,.3,'triangle')}
+function finish(){state='end';updateMissionProgress();let n=Math.floor(score);if(n>=dailyTarget&&!dailyDone){dailyDone=true;localStorage.setItem('nd3daily',dayKey)}if(n>best){best=n;localStorage.setItem('nd3best',best);$('endtitle').textContent='NOUVEAU RECORD'}else $('endtitle').textContent='BIEN JOUÉ';$('final').textContent=n;$('record').textContent=best;$('collected').textContent=got;$('mission').textContent=dailyDone?'Défi quotidien validé ! Reviens demain pour le prochain.':'Défi du jour : '+dailyTarget+' points. '+(n>=dailyTarget?'Bravo !':'Tu peux encore y arriver !');updateAchievements();show('end');refreshMenu();refreshCollection();beep(220,.3,'triangle')}
 function update(dt){if(state!=='playing')return;time+=dt;score+=dt*(10+Math.min(12,time*.22));if(player.inv>0)player.inv-=dt;if(shield>0)shield-=dt;if(slow>0)slow-=dt;if(comboTimer>0)comboTimer-=dt;else combo=0;
-let move=560*dt;if(keys.ArrowLeft||keys.a)player.tx-=move;if(keys.ArrowRight||keys.d)player.tx+=move;if(pointer!==null)player.tx=pointer;player.tx=Math.max(24,Math.min(W-24,player.tx));player.x+=(player.tx-player.x)*Math.min(1,dt*14);
+let move=560*dt;if(keys.ArrowLeft||keys.a)player.tx-=move;if(keys.ArrowRight||keys.d)player.tx+=move;if(pointer!==null)player.tx=pointer;player.tx=Math.max(24,Math.min(W-24,player.tx));player.x+=(player.tx-player.x)*Math.min(1,dt*14);if(!player.trailClock)player.trailClock=0;player.trailClock-=dt;if(player.trailClock<=0){trails.push({x:player.x,y:player.y,life:.34,max:.34,color:skins[skinIndex].color});player.trailClock=.035;}updateMissionProgress();
 let factor=slow>0?.48:1;spawn-=dt;if(spawn<=0){spawnObstacle();spawn=Math.max(.24,.76-time*.006)}orbSpawn-=dt;if(orbSpawn<=0){spawnOrb();orbSpawn=rand(3.2,5.2)}
 obstacles.forEach(b=>{b.x+=b.vx*dt*factor;b.y+=b.vy*dt*factor;b.rot+=b.vr*dt;if(b.x<0||b.x+b.w>W)b.vx*=-1});obstacles=obstacles.filter(b=>b.y<H+100);
 for(let b of obstacles){let cx=Math.max(b.x,Math.min(player.x,b.x+b.w)),cy=Math.max(b.y,Math.min(player.y,b.y+b.h));if(Math.hypot(player.x-cx,player.y-cy)<player.r+1){b.y=H+200;hit()}}
 orbs.forEach(o=>{o.y+=o.vy*dt*factor;o.phase+=dt*4;if(Math.hypot(o.x-player.x,o.y-player.y)<o.r+player.r+3){o.y=H+100;got++;totalOrbs++;crystals++;localStorage.setItem('nd3orbs',totalOrbs);localStorage.setItem('nd3crystals',crystals);combo++;comboTimer=2.5;score+=35+Math.min(combo,8)*5;puff(o.x,o.y,'#62efff',16);beep(720+combo*35,.08,'sine');if(o.type==='slow'){slow=4;beep(420,.22,'sine')}if(got%5===0){shield=5;beep(1050,.2,'triangle')}}});orbs=orbs.filter(o=>o.y<H+40);
-for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985;p.vy*=.985;p.life-=dt}particles=particles.filter(p=>p.life>0);
+for(let t of trails)t.life-=dt;trails=trails.filter(t=>t.life>0);for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985;p.vy*=.985;p.life-=dt}particles=particles.filter(p=>p.life>0);
 stars.forEach(s=>{s.y+=s.v*dt*(slow>0?.5:1);if(s.y>H){s.y=0;s.x=Math.random()*W}});
 shake=Math.max(0,shake-dt*32);updateHud()}
 function draw(){x.save();if(shake)x.translate(rand(-shake,shake),rand(-shake,shake));x.clearRect(0,0,W,H);
@@ -112,8 +138,8 @@ x.strokeStyle='#8aa8ff0b';for(let xx=0;xx<W;xx+=52){x.beginPath();x.moveTo(xx,0)
 stars.forEach(s=>{x.globalAlpha=.25+s.s*.12;x.fillStyle='#b9d9ff';x.fillRect(s.x,s.y,s.s,s.s)});x.globalAlpha=1;
 obstacles.forEach(b=>{x.save();x.translate(b.x+b.w/2,b.y+b.h/2);x.rotate(b.rot);x.shadowBlur=22;x.shadowColor=b.color;x.fillStyle=b.color;x.fillRect(-b.w/2,-b.h/2,b.w,b.h);x.fillStyle='#ffffff55';x.fillRect(-b.w/2,-b.h/2,b.w,4);x.restore()});
 orbs.forEach(o=>{x.save();x.shadowBlur=25;x.shadowColor=o.type==='slow'?'#ffd166':'#62efff';x.fillStyle=o.type==='slow'?'#ffd166':'#62efff';x.beginPath();x.arc(o.x,o.y,o.r+Math.sin(o.phase)*2,0,Math.PI*2);x.fill();x.fillStyle='white';x.beginPath();x.arc(o.x-3,o.y-3,3,0,Math.PI*2);x.fill();x.restore()});
-particles.forEach(p=>{x.globalAlpha=Math.max(0,p.life/p.max);x.fillStyle=p.color;x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fill()});x.globalAlpha=1;
-if(player&&state==='playing'){x.save();if(player.inv>0&&Math.floor(time*15)%2===0)x.globalAlpha=.35;const sk=skins[skinIndex];x.translate(player.x,player.y);x.shadowBlur=32;x.shadowColor=sk.color;x.fillStyle=sk.color;x.strokeStyle=sk.color;x.lineJoin='round';
+trails.forEach(t=>{x.globalAlpha=Math.max(0,t.life/t.max)*.42;x.fillStyle=t.color;x.beginPath();x.arc(t.x,t.y,5*(t.life/t.max),0,Math.PI*2);x.fill()});particles.forEach(p=>{x.globalAlpha=Math.max(0,p.life/p.max);x.fillStyle=p.color;x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fill()});x.globalAlpha=1;
+if(player&&state==='playing'){x.save();if(player.inv>0&&Math.floor(time*15)%2===0)x.globalAlpha=.35;const sk=skins[skinIndex];x.translate(player.x,player.y);x.rotate(Math.sin(time*5)*.09+(player.tx-player.x)*.0008);let pulse=1+Math.sin(time*7)*.055;x.scale(pulse,pulse);x.shadowBlur=32;x.shadowColor=sk.color;x.fillStyle=sk.color;x.strokeStyle=sk.color;x.lineJoin='round';
 if(sk.shape==='orb'){x.beginPath();x.arc(0,0,player.r,0,Math.PI*2);x.fill();x.fillStyle='white';x.beginPath();x.arc(-5,-5,5,0,Math.PI*2);x.fill()}
 else if(sk.shape==='comet'){x.beginPath();x.moveTo(-player.r*.65,-player.r*.2);x.lineTo(-player.r*2.15,-player.r*.9);x.lineTo(-player.r*1.65,0);x.lineTo(-player.r*2.15,player.r*.9);x.lineTo(-player.r*.65,player.r*.2);x.closePath();x.globalAlpha*=.65;x.fill();x.globalAlpha=1;x.beginPath();x.moveTo(-player.r*.45,-player.r*.85);x.lineTo(player.r*.85,-player.r*.85);x.lineTo(player.r*1.25,0);x.lineTo(player.r*.85,player.r*.85);x.lineTo(-player.r*.45,player.r*.85);x.lineTo(-player.r,0);x.closePath();x.fill();x.fillStyle='white';x.beginPath();x.arc(3,-4,3.5,0,Math.PI*2);x.fill()}
 else if(sk.shape==='hex'){x.beginPath();for(let i=0;i<6;i++){let a=Math.PI/3*i-Math.PI/6,px=Math.cos(a)*player.r*1.18,py=Math.sin(a)*player.r*1.18;i?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();x.fill();x.fillStyle='#18213b';x.beginPath();x.arc(0,0,6,0,Math.PI*2);x.fill();x.fillStyle='white';x.beginPath();x.arc(-2,-2,2,0,Math.PI*2);x.fill()}
@@ -128,13 +154,13 @@ window.addEventListener('keyup',e=>keys[e.key]=false);
 function resume(){state='playing';show('')}
 $('mode').onclick=()=>{mode=mode==='classic'?'hardcore':'classic';$('mode').textContent='MODE : '+(mode==='classic'?'CLASSIQUE':'HARDCORE')};
 $('locker').onclick=()=>{refreshLocker();show('lockerView')};
-$('closeLocker').onclick=()=>show('menu');
-$('lockerGrid').onclick=e=>{let equip=e.target.closest('[data-skin]'),buy=e.target.closest('[data-buy]');if(equip){let i=Number(equip.dataset.skin);if(ownsSkin(i)){skinIndex=i;localStorage.setItem('nd3skin',skinIndex);beep(680,.07);refreshCollection()}}else if(buy){let i=Number(buy.dataset.buy);if(!ownsSkin(i)&&crystals>=skins[i].cost){crystals-=skins[i].cost;ownedSkins.push(i);skinIndex=i;localStorage.setItem('nd3crystals',crystals);localStorage.setItem('nd3owned',JSON.stringify(ownedSkins));localStorage.setItem('nd3skin',skinIndex);beep(980,.16,'triangle');refreshCollection()}}};
-$('skin').onclick=()=>{let next=nextLockedSkin();if(next>=0){if(crystals>=skins[next].cost){crystals-=skins[next].cost;ownedSkins.push(next);localStorage.setItem('nd3crystals',crystals);localStorage.setItem('nd3owned',JSON.stringify(ownedSkins));skinIndex=next;localStorage.setItem('nd3skin',skinIndex);beep(980,.16,'triangle');refreshCollection();return}else{beep(180,.12,'square');$('collection').textContent='IL TE MANQUE '+(skins[next].cost-crystals)+' CRISTAUX POUR '+skins[next].name;return}}let owned=skins.map((v,i)=>i).filter(ownsSkin),at=owned.indexOf(skinIndex);skinIndex=owned[(at+1)%owned.length];localStorage.setItem('nd3skin',skinIndex);refreshCollection();beep(680,.07)};
+$('closeLocker').onclick=()=>show('menu');\n$('missionsBtn').onclick=()=>{refreshMissions();show('missionsView')};\n$('closeMissions').onclick=()=>show('menu');\n$('missionList').onclick=e=>{let b=e.target.closest('[data-claim]');if(!b)return;let m=missionDefs.find(v=>v.id===b.dataset.claim);if(m&&!missionData.claimed.includes(m.id)&&missionProgress(m.id)>=m.goal){missionData.claimed.push(m.id);crystals+=m.reward;localStorage.setItem('nd3crystals',crystals);localStorage.setItem('nd35missions',JSON.stringify(missionData));beep(980,.2,'triangle');refreshMissions();refreshCollection()}};
+$('lockerGrid').onclick=e=>{let equip=e.target.closest('[data-skin]'),buy=e.target.closest('[data-buy]');if(equip){let i=Number(equip.dataset.skin);if(ownsSkin(i)){skinIndex=i;localStorage.setItem('nd3skin',skinIndex);beep(680,.07);refreshCollection()}}else if(buy){let i=Number(buy.dataset.buy);if(!ownsSkin(i)&&crystals>=skins[i].cost){crystals-=skins[i].cost;ownedSkins.push(i);updateAchievements();skinIndex=i;localStorage.setItem('nd3crystals',crystals);localStorage.setItem('nd3owned',JSON.stringify(ownedSkins));localStorage.setItem('nd3skin',skinIndex);beep(980,.16,'triangle');refreshCollection()}}};
+$('skin').onclick=()=>{let next=nextLockedSkin();if(next>=0){if(crystals>=skins[next].cost){crystals-=skins[next].cost;ownedSkins.push(next);updateAchievements();localStorage.setItem('nd3crystals',crystals);localStorage.setItem('nd3owned',JSON.stringify(ownedSkins));skinIndex=next;localStorage.setItem('nd3skin',skinIndex);beep(980,.16,'triangle');refreshCollection();return}else{beep(180,.12,'square');$('collection').textContent='IL TE MANQUE '+(skins[next].cost-crystals)+' CRISTAUX POUR '+skins[next].name;return}}let owned=skins.map((v,i)=>i).filter(ownsSkin),at=owned.indexOf(skinIndex);skinIndex=owned[(at+1)%owned.length];localStorage.setItem('nd3skin',skinIndex);refreshCollection();beep(680,.07)};
 $('start').onclick=reset;$('retry').onclick=reset;$('resume').onclick=resume;$('quit').onclick=()=>{state='menu';show('menu')};$('home').onclick=()=>{state='menu';refreshMenu();show('menu')};
 $('how').onclick=()=>show('help');$('closehelp').onclick=()=>show('menu');
 $('sound').onclick=()=>{$('sound').textContent='SON : '+(soundOn?'OFF':'ON');soundOn=!soundOn;if(soundOn)beep(650,.08)};
-ownedSkins=ownedSkins.filter((v,i,a)=>Number.isInteger(v)&&skins[v]&&a.indexOf(v)===i);if(!ownedSkins.includes(0))ownedSkins.unshift(0);if(!ownsSkin(skinIndex))skinIndex=0;localStorage.setItem('nd3owned',JSON.stringify(ownedSkins));refreshMenu();refreshCollection();requestAnimationFrame(loop);
+ownedSkins=ownedSkins.filter((v,i,a)=>Number.isInteger(v)&&skins[v]&&a.indexOf(v)===i);if(!ownedSkins.includes(0))ownedSkins.unshift(0);if(!ownsSkin(skinIndex))skinIndex=0;localStorage.setItem('nd3owned',JSON.stringify(ownedSkins));refreshMenu();refreshCollection();refreshMissions();updateAchievements();requestAnimationFrame(loop);
 })();
 </script>
 </body></html>
