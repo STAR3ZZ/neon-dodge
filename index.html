@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#080b18">
-<title>NEON DODGE 8.3</title>
+<title>NEON DODGE 8.3.1</title>
 <style>
 :root{--cyan:#62efff;--pink:#ff4d9d;--gold:#ffd166;--ink:#070a16;--violet:#a78bfa}
 *{box-sizing:border-box}
@@ -99,7 +99,7 @@ button.secondary{background:#172647;color:#d9e8ff;border:1px solid #82a8e955;box
 <div id="game">
 <canvas id="c" width="520" height="920"></canvas>
 <div class="hud">
- <div class="hudtop"><div><div class="brand">NEON ARCADE // 08.3</div><div class="stats"><span class="pill" id="lives">♥ ♥ ♥</span><span class="pill" id="power">BONUS : AUCUN</span><span class="pill combo-pill" id="combo">COMBO ×0</span><span class="pill wave-pill" id="wave">VAGUE 1</span><span class="pill run-clock" id="runClock">CLASSIQUE</span></div></div><div><div class="score" id="score">0</div><div class="sub">SCORE</div></div></div>
+ <div class="hudtop"><div><div class="brand">NEON ARCADE // 08.3.1</div><div class="stats"><span class="pill" id="lives">♥ ♥ ♥</span><span class="pill" id="power">BONUS : AUCUN</span><span class="pill combo-pill" id="combo">COMBO ×0</span><span class="pill wave-pill" id="wave">VAGUE 1</span><span class="pill run-clock" id="runClock">CLASSIQUE</span></div></div><div><div class="score" id="score">0</div><div class="sub">SCORE</div></div></div>
  <div class="boss-hud hidden" id="bossHud"><div class="boss-title"><span id="bossName">BOSS</span><strong id="bossHealthText">100 / 100</strong></div><div class="boss-track"><i id="bossHealthFill"></i></div><div class="boss-hint">DÉCLENCHE L’ONDE POUR RENVOYER LES TIRS DU BOSS</div></div>
  <div class="bottom">GLISSE • SOURIS • FLÈCHES • ESPACE : ONDE</div>
 </div>
@@ -721,17 +721,9 @@ function resume(){state='playing';show('')}
 $('mode').onclick=()=>{let index=gameModes.findIndex(v=>v.id===mode);mode=gameModes[(index+1)%gameModes.length].id;refreshModeButton();const info=gameModes.find(v=>v.id===mode);$('daily').textContent=info.desc+' • '+(mode==='timeTrial'?'60 secondes chrono':'mode sélectionné');beep(580,.07)};
 $('profileBtn').onclick=editProfile;
 refreshWorldButton();$('worldBtn').onclick=()=>{
- if(world<unlockedWorld){world++}
- else if(unlockedWorld>=worlds.length-1){world=0}
- else{
-  const next=worlds[unlockedWorld+1].name;
-  $('worldProgress').textContent='VERROUILLÉ • BATS '+bossProfiles[unlockedWorld].name+' POUR DÉBLOQUER '+next;
-  world=0;
-  localStorage.setItem('nd4world',String(world));
-  $('worldBtn').textContent='MONDE 1/4 : '+worlds[world].name;
-  beep(180,.12,'square',.025);return;
- }
- localStorage.setItem('nd4world',String(world));refreshWorldButton();beep(600,.08)
+ world=(world+1)%(unlockedWorld+1);
+ localStorage.setItem('nd4world',String(world));
+ refreshWorldButton();beep(600,.08)
 };$('leaderBtn').onclick=()=>{renderLocalLeaderboard();show('leaderboardView');refreshLeaderboard()};$('closeLeader').onclick=()=>show('menu');
 $('locker').onclick=()=>{refreshLocker();show('lockerView')};
 $('closeLocker').onclick=()=>show('menu');
