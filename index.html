@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#080b18">
-<title>NEON DODGE 8.3.1</title>
+<title>NEON DODGE 8.3.2</title>
 <style>
 :root{--cyan:#62efff;--pink:#ff4d9d;--gold:#ffd166;--ink:#070a16;--violet:#a78bfa}
 *{box-sizing:border-box}
@@ -99,7 +99,7 @@ button.secondary{background:#172647;color:#d9e8ff;border:1px solid #82a8e955;box
 <div id="game">
 <canvas id="c" width="520" height="920"></canvas>
 <div class="hud">
- <div class="hudtop"><div><div class="brand">NEON ARCADE // 08.3.1</div><div class="stats"><span class="pill" id="lives">♥ ♥ ♥</span><span class="pill" id="power">BONUS : AUCUN</span><span class="pill combo-pill" id="combo">COMBO ×0</span><span class="pill wave-pill" id="wave">VAGUE 1</span><span class="pill run-clock" id="runClock">CLASSIQUE</span></div></div><div><div class="score" id="score">0</div><div class="sub">SCORE</div></div></div>
+ <div class="hudtop"><div><div class="brand">NEON ARCADE // 08.3.2</div><div class="stats"><span class="pill" id="lives">♥ ♥ ♥</span><span class="pill" id="power">BONUS : AUCUN</span><span class="pill combo-pill" id="combo">COMBO ×0</span><span class="pill wave-pill" id="wave">VAGUE 1</span><span class="pill run-clock" id="runClock">CLASSIQUE</span></div></div><div><div class="score" id="score">0</div><div class="sub">SCORE</div></div></div>
  <div class="boss-hud hidden" id="bossHud"><div class="boss-title"><span id="bossName">BOSS</span><strong id="bossHealthText">100 / 100</strong></div><div class="boss-track"><i id="bossHealthFill"></i></div><div class="boss-hint">DÉCLENCHE L’ONDE POUR RENVOYER LES TIRS DU BOSS</div></div>
  <div class="bottom">GLISSE • SOURIS • FLÈCHES • ESPACE : ONDE</div>
 </div>
@@ -116,7 +116,7 @@ button.secondary{background:#172647;color:#d9e8ff;border:1px solid #82a8e955;box
 <div class="overlay hidden" id="leaderboardView"><div class="panel"><div class="eyebrow">TES MEILLEURES PARTIES</div><h1>TOP <span>SCORES</span></h1><div class="cloud-status" id="cloudStatus">CLASSEMENT LOCAL • FIREBASE À CONFIGURER</div><div id="leaderRows"></div><button class="secondary" id="closeLeader">RETOUR</button></div></div><div class="overlay hidden" id="missionsView"><div class="panel"><div class="eyebrow">OBJECTIFS QUOTIDIENS</div><h1>TES <span>MISSIONS</span></h1><div class="crystal-total" id="missionWallet">✦ 0 CRISTAUX</div><div class="mission-list" id="missionList"></div><button class="secondary" id="closeMissions">RETOUR</button></div></div>
 <div class="overlay hidden" id="pause"><div class="panel"><div class="eyebrow">PAUSE</div><h1>REPRENDS <span>TON SOUFFLE</span></h1><p>La partie est suspendue.</p><div class="actions"><button id="resume">REPRENDRE</button><button class="secondary" id="quit">QUITTER</button></div></div></div>
 <div class="overlay hidden" id="end"><div class="panel"><div class="eyebrow">FIN DE PARTIE</div><h1 id="endtitle">BIEN JOUÉ</h1><div class="result">Score : <strong id="final">0</strong><br>Record : <strong id="record">0</strong><br>Orbes collectées : <strong id="collected">0</strong><br>Esquives parfaites : <strong id="nearMissStat">0</strong><br>Meilleur combo : <strong id="bestComboStat">0</strong><br>Obstacles traversés : <strong id="phaseStat">0</strong><br>Boss : <strong id="bossResult">NON RENCONTRÉ</strong><br>Expérience gagnée : <strong id="runXP">+0 XP</strong><br>Niveau : <strong id="runLevel">1</strong></div><p id="mission">Encore une partie pour battre ton record ?</p><div class="actions"><button id="retry">REJOUER</button><button class="secondary" id="home">MENU</button></div></div></div>
-<div class="overlay hidden" id="help"><div class="panel"><div class="eyebrow">RÈGLES</div><h1>COMMENT <span>JOUER</span></h1><p>Déplace-toi avec la souris, ton doigt ou les flèches. Appuie sur ESPACE ou sur le bouton ONDE pour libérer une onde d’énergie autour de ton personnage. Elle repousse les obstacles proches et renvoie les projectiles du boss vers lui. Le timing est essentiel : déclenche-la juste avant que les attaques t’atteignent. Attention aux projectiles traqueurs : ils corrigent légèrement leur trajectoire pour te suivre. Les boss arrivent après 60 secondes en mode Classique, Hardcore ou Sans bonus. Le mode 60 secondes reste un défi de score sans boss.</p>
+<div class="overlay hidden" id="help"><div class="panel"><div class="eyebrow">RÈGLES</div><h1>COMMENT <span>JOUER</span></h1><p>Déplace-toi avec la souris, ton doigt ou les flèches. Appuie sur ESPACE ou sur le bouton ONDE pour libérer une onde d’énergie autour de ton personnage. Elle repousse les obstacles proches et renvoie les projectiles du boss vers lui. Le timing est essentiel : déclenche-la juste avant que les attaques t’atteignent. Attention aux projectiles traqueurs : ils corrigent légèrement leur trajectoire pour te suivre. Les boss apparaissent à 1 min 30 en mode Classique, Hardcore ou Sans bonus. Le mode 60 secondes reste un défi de score sans boss.</p>
 <div class="eyebrow">LES BONUS — CE QU'ILS FONT</div>
 <div class="power-legend">
  <div class="power-item"><b>✦ POINTS +35</b>Ajoute immédiatement des points au score.</div>
@@ -144,6 +144,7 @@ const bossProfiles=[
  {name:'MAGMA CORE',title:'LE COLOSSE EN FUSION',color:'#ff743d',hint:'SALVES INCANDESCENTES • ONDE POUR RENVOYER'}
 ];
 const worldDifficulty=['DÉBUTANT','INTERMÉDIAIRE','AVANCÉ','EXPERT'];
+const BOSS_ARRIVAL_TIME=90,BOSS_WARNING_DURATION=2.6;
 // La progression est séquentielle : chaque boss vaincu débloque le monde suivant.
 let unlockedWorld=Math.max(0,Math.min(worlds.length-1,Math.floor(Number(localStorage.getItem('nd8unlockedWorld')||0)||0)));
 world=Math.max(0,Math.min(unlockedWorld,Math.floor(Number(world)||0)));
@@ -396,8 +397,8 @@ function defeatBoss(){
  refreshMenu();refreshCollection();updateBossHud();
 }
 function updateBoss(dt){
- if(!bossSpawned&&mode!=='timeTrial'&&time>=60){
-  bossSpawned=true;bossWarning=2.6;
+ if(!bossSpawned&&mode!=='timeTrial'&&time>=BOSS_ARRIVAL_TIME-BOSS_WARNING_DURATION){
+  bossSpawned=true;bossWarning=BOSS_WARNING_DURATION;
   showPopup(W/2,H*.30,'ALERTE • SIGNATURE BOSS DÉTECTÉE','#ff8bbd',1.8);
   beep(180,.28,'sawtooth',.04);
  }
