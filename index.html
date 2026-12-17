@@ -111,6 +111,7 @@ function refreshLocker(){
  let action=owned?'<button class="secondary" data-skin="'+i+'" '+(selected?'disabled':'')+'>'+(selected?'ÉQUIPÉ':'ÉQUIPER')+'</button>':(canBuy?'<button data-buy="'+i+'">DÉBLOQUER</button>':'<button class="secondary" disabled>VERROUILLÉ</button>');
  return '<div class="skin-card"><div class="skin-icon" style="color:'+sk.color+'">'+symbol+'</div><div class="skin-name">'+sk.name+'</div><div class="skin-status">'+status+'</div>'+action+'</div>'
  }).join('');
+ $('achievementList').innerHTML=[['collector','COLLECTEUR : 25 ORBES'],['highscore','SCORE : 500'],['firstskin','PREMIER SKIN'],['legend','LÉGENDE : 1000']].map(a=>'<span class="achievement '+(achievements[a[0]]?'':'locked')+'">'+(achievements[a[0]]?'🏆 ':'🔒 ')+a[1]+'</span>').join('');
 }
 for(let i=0;i<75;i++)stars.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2+0.5,v:Math.random()*35+15});
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -154,7 +155,10 @@ window.addEventListener('keyup',e=>keys[e.key]=false);
 function resume(){state='playing';show('')}
 $('mode').onclick=()=>{mode=mode==='classic'?'hardcore':'classic';$('mode').textContent='MODE : '+(mode==='classic'?'CLASSIQUE':'HARDCORE')};
 $('locker').onclick=()=>{refreshLocker();show('lockerView')};
-$('closeLocker').onclick=()=>show('menu');\n$('missionsBtn').onclick=()=>{refreshMissions();show('missionsView')};\n$('closeMissions').onclick=()=>show('menu');\n$('missionList').onclick=e=>{let b=e.target.closest('[data-claim]');if(!b)return;let m=missionDefs.find(v=>v.id===b.dataset.claim);if(m&&!missionData.claimed.includes(m.id)&&missionProgress(m.id)>=m.goal){missionData.claimed.push(m.id);crystals+=m.reward;localStorage.setItem('nd3crystals',crystals);localStorage.setItem('nd35missions',JSON.stringify(missionData));beep(980,.2,'triangle');refreshMissions();refreshCollection()}};
+$('closeLocker').onclick=()=>show('menu');
+$('missionsBtn').onclick=()=>{refreshMissions();show('missionsView')};
+$('closeMissions').onclick=()=>show('menu');
+$('missionList').onclick=e=>{let b=e.target.closest('[data-claim]');if(!b)return;let m=missionDefs.find(v=>v.id===b.dataset.claim);if(m&&!missionData.claimed.includes(m.id)&&missionProgress(m.id)>=m.goal){missionData.claimed.push(m.id);crystals+=m.reward;localStorage.setItem('nd3crystals',crystals);localStorage.setItem('nd35missions',JSON.stringify(missionData));beep(980,.2,'triangle');refreshMissions();refreshCollection()}};
 $('lockerGrid').onclick=e=>{let equip=e.target.closest('[data-skin]'),buy=e.target.closest('[data-buy]');if(equip){let i=Number(equip.dataset.skin);if(ownsSkin(i)){skinIndex=i;localStorage.setItem('nd3skin',skinIndex);beep(680,.07);refreshCollection()}}else if(buy){let i=Number(buy.dataset.buy);if(!ownsSkin(i)&&crystals>=skins[i].cost){crystals-=skins[i].cost;ownedSkins.push(i);updateAchievements();skinIndex=i;localStorage.setItem('nd3crystals',crystals);localStorage.setItem('nd3owned',JSON.stringify(ownedSkins));localStorage.setItem('nd3skin',skinIndex);beep(980,.16,'triangle');refreshCollection()}}};
 $('skin').onclick=()=>{let next=nextLockedSkin();if(next>=0){if(crystals>=skins[next].cost){crystals-=skins[next].cost;ownedSkins.push(next);updateAchievements();localStorage.setItem('nd3crystals',crystals);localStorage.setItem('nd3owned',JSON.stringify(ownedSkins));skinIndex=next;localStorage.setItem('nd3skin',skinIndex);beep(980,.16,'triangle');refreshCollection();return}else{beep(180,.12,'square');$('collection').textContent='IL TE MANQUE '+(skins[next].cost-crystals)+' CRISTAUX POUR '+skins[next].name;return}}let owned=skins.map((v,i)=>i).filter(ownsSkin),at=owned.indexOf(skinIndex);skinIndex=owned[(at+1)%owned.length];localStorage.setItem('nd3skin',skinIndex);refreshCollection();beep(680,.07)};
 $('start').onclick=reset;$('retry').onclick=reset;$('resume').onclick=resume;$('quit').onclick=()=>{state='menu';show('menu')};$('home').onclick=()=>{state='menu';refreshMenu();show('menu')};
