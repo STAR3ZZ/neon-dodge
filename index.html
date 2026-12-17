@@ -339,7 +339,7 @@ function spawnWorldHazard(){
 }
 function addBossShot(angle,speed,type='pulse',curve=0,seeker=false){
  const color=(bossProfiles[boss.world]||bossProfiles[0]).color;
- bossShots.push({x:boss.x,y:boss.y+25,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r:type==='blade'?12:type==='fire'?11:9,life:4.5,dead:false,type,curve,color,age:0,seeker,turnRate:seeker?1.05:0});
+ bossShots.push({x:boss.x,y:boss.y+25,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r:type==='blade'?12:type==='fire'?11:9,life:4.5,dead:false,type,curve,color,age:0,seeker,turnRate:seeker?.65:0});
 }
 function fireBossVolley(){
  if(!boss||!player)return;
