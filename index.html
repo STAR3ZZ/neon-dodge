@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#080b18">
-<title>NEON DODGE 7.0.3</title>
+<title>NEON DODGE 8.0</title>
 <style>
 :root{--cyan:#62efff;--pink:#ff4d9d;--gold:#ffd166;--ink:#070a16;--violet:#a78bfa}
 *{box-sizing:border-box}
@@ -99,7 +99,7 @@ button.secondary{background:#172647;color:#d9e8ff;border:1px solid #82a8e955;box
 <div id="game">
 <canvas id="c" width="520" height="920"></canvas>
 <div class="hud">
- <div class="hudtop"><div><div class="brand">NEON ARCADE // 07.0.3</div><div class="stats"><span class="pill" id="lives">♥ ♥ ♥</span><span class="pill" id="power">BONUS : AUCUN</span><span class="pill combo-pill" id="combo">COMBO ×0</span><span class="pill wave-pill" id="wave">VAGUE 1</span><span class="pill run-clock" id="runClock">CLASSIQUE</span></div></div><div><div class="score" id="score">0</div><div class="sub">SCORE</div></div></div>
+ <div class="hudtop"><div><div class="brand">NEON ARCADE // 08.0</div><div class="stats"><span class="pill" id="lives">♥ ♥ ♥</span><span class="pill" id="power">BONUS : AUCUN</span><span class="pill combo-pill" id="combo">COMBO ×0</span><span class="pill wave-pill" id="wave">VAGUE 1</span><span class="pill run-clock" id="runClock">CLASSIQUE</span></div></div><div><div class="score" id="score">0</div><div class="sub">SCORE</div></div></div>
  <div class="boss-hud hidden" id="bossHud"><div class="boss-title"><span id="bossName">BOSS</span><strong id="bossHealthText">100 / 100</strong></div><div class="boss-track"><i id="bossHealthFill"></i></div><div class="boss-hint">DASH À TRAVERS SES PROJECTILES POUR LE TOUCHER</div></div>
  <div class="bottom">GLISSE • SOURIS • FLÈCHES • ESPACE : SHIFT</div>
 </div>
@@ -137,6 +137,12 @@ let state='menu',player,obstacles=[],orbs=[],particles=[],trails=[],stars=[],flo
 let cloudDb=null,cloudUser=null,cloudReady=false,cloudLoading=false;
 const gameModes=[{id:'classic',label:'CLASSIQUE',desc:'3 vies • bonus activés'},{id:'hardcore',label:'HARDCORE',desc:'1 vie • bonus activés'},{id:'timeTrial',label:'60 SECONDES',desc:'1 vie • score maximum en 60 secondes'},{id:'noBonus',label:'SANS BONUS',desc:'3 vies • aucune orbe ni pouvoir'}];
 const worlds=[{name:'NÉON',a:'#192b55',b:'#070a17',grid:'#8aa8ff0b'},{name:'CYBERPUNK',a:'#421d50',b:'#10091d',grid:'#ff4d9d12'},{name:'ESPACE',a:'#142d49',b:'#030712',grid:'#62efff12'},{name:'VOLCAN',a:'#512516',b:'#100806',grid:'#ff9d4512'}];
+const bossProfiles=[
+ {name:'SENTINEL',title:'LE GARDIEN DU NÉON',color:'#62efff',hint:'TIRS CIBLÉS • SHIFT POUR RENVOYER'},
+ {name:'OVERCLOCK',title:'L’EXÉCUTEUR CYBER',color:'#ff4d9d',hint:'LAMES CROISÉES • TROUVE LE PASSAGE'},
+ {name:'SINGULARITÉ',title:'LE CŒUR DU NÉANT',color:'#b99aff',hint:'ORBES COURBÉES • ANTICIPE LEUR TRAJECTOIRE'},
+ {name:'MAGMA CORE',title:'LE COLOSSE EN FUSION',color:'#ff743d',hint:'SALVES INCANDESCENTES • BOUGE SANS CESSE'}
+];
 const dayKey=(()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 const dailyTarget=[250,400,550][dayKey.split('-').join('').split('').reduce((a,v)=>a+Number(v),0)%3];
 let dailyDone=localStorage.getItem('nd3daily')===dayKey;
@@ -256,7 +262,13 @@ function updateBossHud(){
   const pct=Math.max(0,boss.hp/boss.maxHp*100);
   $('bossHealthFill').style.width=pct+'%';
   $('bossHealthText').textContent=Math.max(0,boss.hp)+' / '+boss.maxHp;
-  $('bossName').textContent=world===1?'BOSS • CYBERPUNK':world===2?'BOSS • NÉANT':world===3?'BOSS • MAGMA':'BOSS • SENTINELLE';
+  const profile=bossProfiles[boss.world]||bossProfiles[0];
+  $('bossName').textContent=profile.name+' • '+profile.title;
+  $('bossHud').style.borderColor=profile.color;
+  $('bossHud').style.boxShadow='0 0 24px '+profile.color+'33';
+  $('bossHealthFill').style.background='linear-gradient(90deg,'+profile.color+',#ffffff)';
+  $('bossHealthFill').style.boxShadow='0 0 12px '+profile.color;
+  $('bossHud').querySelector('.boss-hint').textContent=profile.hint+' • SHIFT POUR PARRER';
  }
 }
 function updateHud(){
@@ -326,15 +338,34 @@ function spawnWorldHazard(){
   }
  }
 }
+function addBossShot(angle,speed,type='pulse',curve=0){
+ const color=(bossProfiles[boss.world]||bossProfiles[0]).color;
+ bossShots.push({x:boss.x,y:boss.y+25,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r:type==='blade'?12:type==='fire'?11:9,life:4.5,dead:false,type,curve,color,age:0});
+}
 function fireBossVolley(){
  if(!boss||!player)return;
- const dx=player.x-boss.x,dy=player.y-boss.y,base=Math.atan2(dy,dx);
- const spread=boss.hp<=50?[-.22,0,.22]:[0];
- for(const offset of spread){
-  const angle=base+offset,speed=boss.hp<=50?285:250;
-  bossShots.push({x:boss.x,y:boss.y+24,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r:9,life:4.5,dead:false});
+ const dx=player.x-boss.x,dy=player.y-boss.y,base=Math.atan2(dy,dx),phaseTwo=boss.hp<=50;
+ if(boss.world===0){
+  // SENTINEL : tirs d'énergie précisément dirigés, puis éventail serré.
+  const offsets=phaseTwo?[-.24,0,.24]:[0];
+  offsets.forEach(a=>addBossShot(base+a,phaseTwo?300:255,'pulse'));
+ }else if(boss.world===1){
+  // OVERCLOCK : lames cybernétiques croisées qui balaient plusieurs lignes.
+  const offsets=phaseTwo?[-.72,-.34,.34,.72]:[-.48,.48];
+  offsets.forEach((a,i)=>addBossShot(base+a,phaseTwo?310:285,'blade',i%2?.18:-.18));
+ }else if(boss.world===2){
+  // SINGULARITÉ : projectiles orbitaux dont la trajectoire se courbe en vol.
+  const offsets=phaseTwo?[-.78,-.39,0,.39,.78]:[-.48,0,.48];
+  offsets.forEach((a,i)=>addBossShot(base+a,phaseTwo?250:225,'gravity',(i%2?1:-1)*(phaseTwo?.92:.72)));
+ }else{
+  // MAGMA CORE : salves lourdes et larges, plus denses en seconde phase.
+  const count=phaseTwo?7:5,spread=phaseTwo?1.02:.72;
+  for(let i=0;i<count;i++){
+   const a=base-spread+(spread*2)*(i/(count-1));
+   addBossShot(a,phaseTwo?260:225,'fire');
+  }
  }
- beep(260,.09,'square',.025);
+ beep(boss.world===1?390:boss.world===2?310:boss.world===3?170:260,.11,'square',.03);
 }
 function defeatBoss(){
  if(!boss||bossDefeated)return;
@@ -355,7 +386,7 @@ function updateBoss(dt){
  if(bossWarning>0){
   bossWarning=Math.max(0,bossWarning-dt);
   if(bossWarning===0&&!boss){
-   boss={x:W/2,y:145,r:39,hp:100,maxHp:100,age:0,attackClock:1.15,flash:0};
+   boss={x:W/2,y:145,r:48,hp:100,maxHp:100,age:0,attackClock:1.15,flash:0,world,attackPulse:0};
    bossShots=[];
    showPopup(W/2,H*.28,'BOSS • RENVOIE SES TIRS AVEC SHIFT','#ffb5d3',1.8);
    updateBossHud();
@@ -363,15 +394,22 @@ function updateBoss(dt){
   }
  }
  if(!boss)return;
- boss.age+=dt;boss.x=W/2+Math.sin(boss.age*.72)*142;boss.flash=Math.max(0,boss.flash-dt);
+ boss.age+=dt;
+ if(boss.world===0){boss.x=W/2+Math.sin(boss.age*.72)*142;boss.y=145+Math.sin(boss.age*1.5)*9}
+ else if(boss.world===1){boss.x=W/2+Math.sin(boss.age*1.22)*174;boss.y=132+Math.cos(boss.age*2.1)*13}
+ else if(boss.world===2){boss.x=W/2+Math.cos(boss.age*.56)*118;boss.y=145+Math.sin(boss.age*1.08)*16}
+ else{boss.x=W/2+Math.sin(boss.age*.48)*88;boss.y=155+Math.sin(boss.age*1.7)*10}
+ boss.flash=Math.max(0,boss.flash-dt);boss.attackPulse=Math.max(0,(boss.attackPulse||0)-dt);
  boss.attackClock-=dt;
  if(boss.attackClock<=0){
-  fireBossVolley();
-  boss.attackClock=boss.hp<=50?1.45:1.9;
+  fireBossVolley();boss.attackPulse=.32;
+  const intervals=[[1.9,1.42],[2.05,1.55],[2.2,1.62],[2.35,1.72]][boss.world]||[1.9,1.42];
+  boss.attackClock=intervals[boss.hp<=50?1:0];
  }
  for(const shot of bossShots){
   if(shot.dead)continue;
-  shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;shot.life-=dt;
+  if(shot.curve){const a=shot.curve*dt,cs=Math.cos(a),sn=Math.sin(a),vx=shot.vx,vy=shot.vy;shot.vx=vx*cs-vy*sn;shot.vy=vx*sn+vy*cs}
+  shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;shot.life-=dt;shot.age+=dt;
   const d=Math.hypot(player.x-shot.x,player.y-shot.y);
   if(d<player.r+shot.r+2){
    shot.dead=true;
@@ -498,6 +536,62 @@ function drawSkinImage(sk,r){
  x.drawImage(img,-w/2,-h/2,w,h);
  x.restore();
 }
+function drawBossCharacter(){
+ const profile=bossProfiles[boss.world]||bossProfiles[0],col=boss.flash>0?'#ffffff':profile.color,pulse=1+Math.sin(boss.age*4)*.035;
+ x.save();x.translate(boss.x,boss.y);x.scale(pulse,pulse);
+ x.shadowBlur=30;x.shadowColor=col;x.lineJoin='round';x.lineCap='round';
+ if(boss.world===0){
+  // SENTINEL — gardien mécanique : armure hexagonale, épaules et visière cyan.
+  x.save();x.rotate(Math.sin(boss.age*.8)*.04);
+  x.strokeStyle=col;x.lineWidth=3;x.globalAlpha=.72;x.beginPath();x.ellipse(0,0,61,45,boss.age*.3,0,Math.PI*2);x.stroke();x.globalAlpha=1;
+  x.fillStyle='#102b45';x.strokeStyle=col;x.lineWidth=4;
+  x.beginPath();x.moveTo(-24,-22);x.lineTo(-53,-35);x.lineTo(-63,-5);x.lineTo(-43,21);x.lineTo(-25,13);x.closePath();x.fill();x.stroke();
+  x.beginPath();x.moveTo(24,-22);x.lineTo(53,-35);x.lineTo(63,-5);x.lineTo(43,21);x.lineTo(25,13);x.closePath();x.fill();x.stroke();
+  x.fillStyle='#17415a';x.beginPath();x.moveTo(-23,-35);x.lineTo(23,-35);x.lineTo(34,-4);x.lineTo(22,37);x.lineTo(-22,37);x.lineTo(-34,-4);x.closePath();x.fill();x.stroke();
+  x.fillStyle='#071421';x.beginPath();x.moveTo(-23,-25);x.lineTo(23,-25);x.lineTo(17,5);x.lineTo(-17,5);x.closePath();x.fill();
+  x.fillStyle='#eaffff';x.shadowColor=col;x.shadowBlur=20;x.fillRect(-17,-15,34,6);
+  x.fillStyle='#62efff';x.fillRect(-8,15,16,8);
+  x.strokeStyle='#d9ffff';x.lineWidth=3;x.beginPath();x.moveTo(0,-37);x.lineTo(0,-52);x.lineTo(11,-61);x.stroke();
+  x.restore();
+ }else if(boss.world===1){
+  // OVERCLOCK — assassin cybernétique : masque incliné et deux lames latérales.
+  x.save();x.rotate(Math.sin(boss.age*1.8)*.09);
+  x.fillStyle='#35102f';x.strokeStyle=col;x.lineWidth=4;
+  x.beginPath();x.moveTo(-33,-29);x.lineTo(0,-43);x.lineTo(33,-29);x.lineTo(42,8);x.lineTo(18,39);x.lineTo(-18,39);x.lineTo(-42,8);x.closePath();x.fill();x.stroke();
+  x.fillStyle='#180b22';x.beginPath();x.moveTo(-25,-15);x.lineTo(25,-15);x.lineTo(15,9);x.lineTo(-15,9);x.closePath();x.fill();
+  x.fillStyle='#fff';x.shadowColor=col;x.shadowBlur=24;x.beginPath();x.moveTo(-21,-7);x.lineTo(-2,-3);x.lineTo(-19,1);x.closePath();x.fill();
+  x.beginPath();x.moveTo(21,-7);x.lineTo(2,-3);x.lineTo(19,1);x.closePath();x.fill();
+  x.strokeStyle='#ffb5d3';x.lineWidth=5;x.beginPath();x.moveTo(-37,-8);x.lineTo(-66,-42);x.lineTo(-57,20);x.moveTo(37,-8);x.lineTo(66,-42);x.lineTo(57,20);x.stroke();
+  x.strokeStyle='#ff4d9d';x.lineWidth=3;x.beginPath();x.moveTo(-17,22);x.lineTo(0,13);x.lineTo(17,22);x.stroke();
+  x.fillStyle='#ff4d9d';x.fillRect(-5,25,10,7);x.restore();
+ }else if(boss.world===2){
+  // SINGULARITÉ — noyau abyssal entouré d’anneaux orbitaux et de satellites.
+  x.save();x.rotate(boss.age*.45);
+  x.strokeStyle='#cbb3ff';x.lineWidth=4;x.globalAlpha=.82;x.beginPath();x.ellipse(0,0,65,28,.55,0,Math.PI*2);x.stroke();
+  x.rotate(-boss.age*.9);x.strokeStyle='#8c65d8';x.lineWidth=3;x.beginPath();x.ellipse(0,0,47,63,-.45,0,Math.PI*2);x.stroke();
+  for(let i=0;i<3;i++){const a=boss.age*1.5+i*Math.PI*2/3,px=Math.cos(a)*59,py=Math.sin(a)*34;x.fillStyle=i===0?'#f0e5ff':'#a78bfa';x.beginPath();x.arc(px,py,7,0,Math.PI*2);x.fill()}
+  x.restore();
+  const core=x.createRadialGradient(-8,-9,2,0,0,37);core.addColorStop(0,'#8e69d8');core.addColorStop(.42,'#261344');core.addColorStop(1,'#05030d');
+  x.fillStyle=core;x.strokeStyle='#d8c5ff';x.lineWidth=3;x.beginPath();x.arc(0,0,37,0,Math.PI*2);x.fill();x.stroke();
+  x.strokeStyle='#ffffff';x.lineWidth=2;x.globalAlpha=.7;x.beginPath();x.arc(0,0,22,boss.age*2,boss.age*2+Math.PI*1.3);x.stroke();x.globalAlpha=1;
+  x.fillStyle='#ffffff';x.shadowBlur=26;x.beginPath();x.arc(-8,-7,5,0,Math.PI*2);x.fill();
+ }else{
+  // MAGMA CORE — colosse rocheux : cornes, plaques de basalte et cœur incandescent.
+  x.save();x.rotate(Math.sin(boss.age*.7)*.035);
+  x.fillStyle='#3b160f';x.strokeStyle='#ff8a45';x.lineWidth=4;
+  x.beginPath();x.moveTo(-39,-28);x.lineTo(-60,-58);x.lineTo(-55,-15);x.lineTo(-49,31);x.lineTo(-22,43);x.lineTo(0,33);x.lineTo(22,43);x.lineTo(49,31);x.lineTo(55,-15);x.lineTo(60,-58);x.lineTo(39,-28);x.lineTo(21,-39);x.lineTo(-21,-39);x.closePath();x.fill();x.stroke();
+  x.strokeStyle='#ffce78';x.lineWidth=5;x.beginPath();x.moveTo(-30,-18);x.lineTo(-12,-4);x.lineTo(-25,13);x.moveTo(30,-18);x.lineTo(12,-4);x.lineTo(25,13);x.moveTo(0,-30);x.lineTo(-8,-12);x.lineTo(8,3);x.lineTo(0,25);x.stroke();
+  const lava=x.createRadialGradient(0,8,2,0,8,22);lava.addColorStop(0,'#fff6b0');lava.addColorStop(.35,'#ffc04d');lava.addColorStop(1,'#ed3d20');
+  x.fillStyle=lava;x.shadowBlur=32;x.shadowColor='#ff632e';x.beginPath();x.arc(0,8,18+Math.sin(boss.age*7)*2,0,Math.PI*2);x.fill();
+  x.fillStyle='#fff8d8';x.beginPath();x.arc(-6,-8,4,0,Math.PI*2);x.arc(6,-8,4,0,Math.PI*2);x.fill();
+  x.restore();
+ }
+ if(boss.attackPulse>0){
+  x.globalAlpha=Math.min(.8,boss.attackPulse*2.5);x.strokeStyle='#ffffff';x.lineWidth=3;
+  x.beginPath();x.arc(0,0,76+(1-boss.attackPulse/.32)*18,0,Math.PI*2);x.stroke();
+ }
+ x.restore();
+}
 function draw(){x.save();if(shake)x.translate(rand(-shake,shake),rand(-shake,shake));x.clearRect(0,0,W,H);
 let theme=worlds[world];let g=x.createRadialGradient(W/2,120,20,W/2,460,700);g.addColorStop(0,theme.a);g.addColorStop(1,theme.b);x.fillStyle=g;x.fillRect(0,0,W,H);
 x.strokeStyle=theme.grid;const gridOffset=(time*34)%52;for(let xx=-52;xx<W+52;xx+=52){x.beginPath();x.moveTo(xx+gridOffset,0);x.lineTo(xx+gridOffset,H);x.stroke()}for(let yy=-52;yy<H+52;yy+=52){x.beginPath();x.moveTo(0,yy+gridOffset);x.lineTo(W,yy+gridOffset);x.stroke()}
@@ -505,25 +599,27 @@ if(world===1){x.save();x.globalAlpha=.12+.05*Math.sin(time*5);x.strokeStyle='#ff
 if(world===2){x.save();x.globalAlpha=.14;x.strokeStyle='#b99aff';for(let i=0;i<4;i++){x.beginPath();x.arc(95+i*118,190+(i%2)*210,34+Math.sin(time+i)*5,0,Math.PI*2);x.stroke()}x.restore()}
 if(world===3){x.save();x.globalAlpha=.13;x.strokeStyle='#ff743d';x.lineWidth=3;for(let i=0;i<7;i++){const yy=(i*151+time*80)%H;x.beginPath();x.moveTo(0,yy);x.lineTo(W,yy+Math.sin(i+time)*22);x.stroke()}x.restore()}
 stars.forEach(s=>{x.globalAlpha=.25+s.s*.12;x.fillStyle='#b9d9ff';x.fillRect(s.x,s.y,s.s,s.s)});x.globalAlpha=1;
-if(boss){
- x.save();x.translate(boss.x,boss.y);
- const bossColor=world===1?'#ff4d9d':world===2?'#b99aff':world===3?'#ff743d':'#62efff';
- x.shadowBlur=34;x.shadowColor=boss.flash>0?'#ffffff':bossColor;
- x.rotate(Math.sin(boss.age*1.3)*.08);
- x.strokeStyle=bossColor;x.lineWidth=4;
- for(let ring=0;ring<3;ring++){
-  x.globalAlpha=.72-ring*.16;x.beginPath();x.ellipse(0,0,48+ring*12,32+ring*10,boss.age*.4+ring*.45,0,Math.PI*2);x.stroke();
- }
- x.globalAlpha=1;x.fillStyle=boss.flash>0?'#ffffff':bossColor;
- x.beginPath();for(let i=0;i<8;i++){const a=-Math.PI/2+i*Math.PI/4,r=i%2?28:40,px=Math.cos(a)*r,py=Math.sin(a)*r;i?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();x.fill();
- x.fillStyle='#080d20';x.beginPath();x.arc(0,0,21,0,Math.PI*2);x.fill();
- x.fillStyle='#ffffff';x.shadowBlur=15;x.shadowColor='#ffffff';x.beginPath();x.arc(-8,-3,4,0,Math.PI*2);x.arc(8,-3,4,0,Math.PI*2);x.fill();
- x.fillStyle=bossColor;x.fillRect(-8,9,16,3);
- x.restore();
-}
+if(boss){drawBossCharacter()}
 bossShots.forEach(shot=>{
- x.save();x.translate(shot.x,shot.y);x.shadowBlur=24;x.shadowColor='#ff4d9d';x.fillStyle='#ffb5d3';
- x.beginPath();x.arc(0,0,shot.r+3,0,Math.PI*2);x.fill();x.fillStyle='#ffffff';x.beginPath();x.arc(-2,-2,3,0,Math.PI*2);x.fill();x.restore();
+ x.save();x.translate(shot.x,shot.y);x.rotate(Math.atan2(shot.vy,shot.vx));x.shadowBlur=shot.type==='fire'?28:22;x.shadowColor=shot.color;
+ if(shot.type==='blade'){
+  x.fillStyle='#ff9bd0';x.strokeStyle='#ffffff';x.lineWidth=2;
+  x.beginPath();x.moveTo(20,0);x.lineTo(0,-9);x.lineTo(-18,0);x.lineTo(0,9);x.closePath();x.fill();x.stroke();
+  x.strokeStyle='#ff4d9d';x.lineWidth=3;x.beginPath();x.moveTo(-13,0);x.lineTo(13,0);x.stroke();
+ }else if(shot.type==='gravity'){
+  x.strokeStyle='#e7d8ff';x.lineWidth=3;x.beginPath();x.arc(0,0,shot.r+2,shot.age*5,shot.age*5+Math.PI*1.55);x.stroke();
+  x.fillStyle='#140d2a';x.beginPath();x.arc(0,0,shot.r-2,0,Math.PI*2);x.fill();
+  x.fillStyle='#ffffff';x.beginPath();x.arc(-2,-2,3,0,Math.PI*2);x.fill();
+ }else if(shot.type==='fire'){
+  const flame=x.createLinearGradient(-shot.r,0,shot.r,0);flame.addColorStop(0,'#ff542b');flame.addColorStop(.55,'#ffb13b');flame.addColorStop(1,'#fff0a8');
+  x.fillStyle=flame;x.beginPath();x.moveTo(shot.r+6,0);x.quadraticCurveTo(0,-shot.r*1.4,-shot.r,0);x.quadraticCurveTo(0,shot.r*1.4,shot.r+6,0);x.fill();
+  x.fillStyle='#fff5cf';x.beginPath();x.arc(-2,0,3,0,Math.PI*2);x.fill();
+ }else{
+  x.fillStyle='#aefaff';x.beginPath();x.arc(0,0,shot.r+2,0,Math.PI*2);x.fill();
+  x.fillStyle='#ffffff';x.beginPath();x.arc(-2,-2,4,0,Math.PI*2);x.fill();
+  x.strokeStyle='#62efff';x.lineWidth=2;x.beginPath();x.arc(0,0,shot.r+7,0,Math.PI*2);x.stroke();
+ }
+ x.restore();
 });
 obstacles.forEach(b=>{x.save();x.translate(b.x+b.w/2,b.y+b.h/2);x.rotate(b.rot);x.shadowBlur=26;x.shadowColor=b.color;
  if(b.kind==='laser'){
