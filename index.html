@@ -100,13 +100,13 @@ button.secondary{background:#172647;color:#d9e8ff;border:1px solid #82a8e955;box
 <canvas id="c" width="520" height="920"></canvas>
 <div class="hud">
  <div class="hudtop"><div><div class="brand">NEON ARCADE // 08.1</div><div class="stats"><span class="pill" id="lives">♥ ♥ ♥</span><span class="pill" id="power">BONUS : AUCUN</span><span class="pill combo-pill" id="combo">COMBO ×0</span><span class="pill wave-pill" id="wave">VAGUE 1</span><span class="pill run-clock" id="runClock">CLASSIQUE</span></div></div><div><div class="score" id="score">0</div><div class="sub">SCORE</div></div></div>
- <div class="boss-hud hidden" id="bossHud"><div class="boss-title"><span id="bossName">BOSS</span><strong id="bossHealthText">100 / 100</strong></div><div class="boss-track"><i id="bossHealthFill"></i></div><div class="boss-hint">ONDE À IMPACTER LES PROJECTILES POUR LES RENVOYER</div></div>
+ <div class="boss-hud hidden" id="bossHud"><div class="boss-title"><span id="bossName">BOSS</span><strong id="bossHealthText">100 / 100</strong></div><div class="boss-track"><i id="bossHealthFill"></i></div><div class="boss-hint">DÉCLENCHE L’ONDE POUR RENVOYER LES TIRS DU BOSS</div></div>
  <div class="bottom">GLISSE • SOURIS • FLÈCHES • ESPACE : ONDE</div>
 </div>
 <button type="button" class="pulse-control hidden" id="dashBtn" aria-label="Déclencher l’onde d’énergie"><span>ONDE</span><small id="dashState">PRÊT</small></button>
 <div class="overlay" id="menu"><div class="panel">
  <div class="eyebrow">UN ARCADE GAME • SURVIS • PROGRESSE</div><h1>NEON <span>DODGE</span></h1>
- <p>Lis le terrain, enchaîne les esquives et déclenche ton <strong>ONDE DE CHOC</strong> pour repousser les dangers et retourner les tirs ennemis. Chaque monde possède maintenant sa propre menace. Tiens le plus longtemps possible et maîtrise ton timing.</p>
+ <p>Lis le terrain, enchaîne les esquives et déclenche une <strong>ONDE DE CHOC</strong> pour repousser les dangers et retourner les tirs ennemis. Chaque monde possède maintenant sa propre menace. Tiens le plus longtemps possible et maîtrise ton timing.</p>
  <div class="actions"><button id="start">JOUER</button><button class="secondary" id="how">COMMENT JOUER</button></div>
  <div class="menurow"><button class="secondary toggle" id="mode">MODE : CLASSIQUE</button><button class="secondary toggle" id="skin">SKIN : CYAN</button></div><div class="menurow"><button class="secondary toggle" id="locker">MON CASIER</button><button class="secondary toggle" id="missionsBtn">MISSIONS</button></div><div class="menurow"><button class="secondary toggle" id="worldBtn">MONDE : NÉON</button><button class="secondary toggle" id="leaderBtn">CLASSEMENT</button></div>
  <div class="menurow"><button class="secondary toggle" id="sound">SON : ON</button><button class="secondary toggle profile-edit" id="profileBtn">MON PROFIL</button></div>
@@ -139,9 +139,9 @@ const gameModes=[{id:'classic',label:'CLASSIQUE',desc:'3 vies • bonus activés
 const worlds=[{name:'NÉON',a:'#192b55',b:'#070a17',grid:'#8aa8ff0b'},{name:'CYBERPUNK',a:'#421d50',b:'#10091d',grid:'#ff4d9d12'},{name:'ESPACE',a:'#142d49',b:'#030712',grid:'#62efff12'},{name:'VOLCAN',a:'#512516',b:'#100806',grid:'#ff9d4512'}];
 const bossProfiles=[
  {name:'SENTINEL',title:'LE GARDIEN DU NÉON',color:'#62efff',hint:'TIRS CIBLÉS • ONDE POUR RENVOYER'},
- {name:'OVERCLOCK',title:'L’EXÉCUTEUR CYBER',color:'#ff4d9d',hint:'LAMES CROISÉES • TROUVE LE PASSAGE'},
- {name:'SINGULARITÉ',title:'LE CŒUR DU NÉANT',color:'#b99aff',hint:'ORBES COURBÉES • ANTICIPE LEUR TRAJECTOIRE'},
- {name:'MAGMA CORE',title:'LE COLOSSE EN FUSION',color:'#ff743d',hint:'SALVES INCANDESCENTES • BOUGE SANS CESSE'}
+ {name:'OVERCLOCK',title:'L’EXÉCUTEUR CYBER',color:'#ff4d9d',hint:'LAMES CROISÉES • ONDE POUR RENVOYER'},
+ {name:'SINGULARITÉ',title:'LE CŒUR DU NÉANT',color:'#b99aff',hint:'ORBES COURBÉES • ONDE POUR RENVOYER'},
+ {name:'MAGMA CORE',title:'LE COLOSSE EN FUSION',color:'#ff743d',hint:'SALVES INCANDESCENTES • ONDE POUR RENVOYER'}
 ];
 const dayKey=(()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 const dailyTarget=[250,400,550][dayKey.split('-').join('').split('').reduce((a,v)=>a+Number(v),0)%3];
@@ -268,7 +268,7 @@ function updateBossHud(){
   $('bossHud').style.boxShadow='0 0 24px '+profile.color+'33';
   $('bossHealthFill').style.background='linear-gradient(90deg,'+profile.color+',#ffffff)';
   $('bossHealthFill').style.boxShadow='0 0 12px '+profile.color;
-  $('bossHud').querySelector('.boss-hint').textContent=profile.hint+' • ONDE POUR PARRER';
+  $('bossHud').querySelector('.boss-hint').textContent=profile.hint+' • TIMING TON ONDE';
  }
 }
 function updateHud(){
@@ -320,7 +320,6 @@ function activatePulse(){
  puff(player.x,player.y,'#d9ffff',24);
  showPopup(player.x,player.y-48,'ONDE DE CHOC !','#8ffaff',.9);
  beep(980,.18,'sine',.055);
- setTimeout(()=>{},0);
 }
 function spawnWorldHazard(){
  if(world===1){
@@ -388,7 +387,7 @@ function updateBoss(dt){
   if(bossWarning===0&&!boss){
    boss={x:W/2,y:145,r:48,hp:100,maxHp:100,age:0,attackClock:1.15,flash:0,world,attackPulse:0};
    bossShots=[];
-   showPopup(W/2,H*.28,'BOSS • RENVOIE SES TIRS AVEC ONDE','#ffb5d3',1.8);
+   showPopup(W/2,H*.28,'BOSS • L’ONDE RENVOIE SES TIRS','#ffb5d3',1.8);
    updateBossHud();
    beep(440,.2,'triangle',.04);
   }
@@ -485,7 +484,7 @@ if(pulseTimer>0){
   const ox=b.x+b.w/2,oy=b.y+b.h/2,d=Math.hypot(player.x-ox,player.y-oy);
   if(d<=radius+Math.max(b.w,b.h)*.28){
    phaseHits++;const reward=12*(multiplier>0?2:1);score+=reward;
-   showPopup(ox,oy,'REPoussÉ • +'+reward,'#8ffaff',.75);puff(ox,oy,'#9bffff',12);
+   showPopup(ox,oy,'REPOUSSÉ • +'+reward,'#8ffaff',.75);puff(ox,oy,'#9bffff',12);
    return false;
   }
   return true;
