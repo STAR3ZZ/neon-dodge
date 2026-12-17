@@ -1,0 +1,18 @@
+<svg width="162" height="209" viewBox="0 0 162 209" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M81 60.5L79 35.5L65 25.5L71 12.5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke="#70665A"/>
+<path d="M72 16.5C75.866 16.5 79 13.366 79 9.5C79 5.63401 75.866 2.5 72 2.5C68.134 2.5 65 5.63401 65 9.5C65 13.366 68.134 16.5 72 16.5Z" fill="#B28E6B" stroke-width="5" stroke="#70665A"/>
+<path d="M20 124.5L6 136.5L8 156.5M141 123.5L156 136.5L152 146.5" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" stroke="#796957"/>
+<path d="M52 173.5L49 194.5M110 173.5L113 196.5" stroke-width="14" stroke-linecap="round" stroke="#665D52"/>
+<path d="M32 193.5H57L59 206.5H28L32 193.5Z" fill="#97806A" stroke-width="5" stroke-linejoin="round" stroke="#665D52"/>
+<path d="M105 194.5L124 195.5L133 206.5H105V194.5Z" fill="#97806A" stroke-width="5" stroke-linejoin="round" stroke="#665D52"/>
+<path d="M21 68.5C46 58.5 114 58.5 139 68.5L141 88.5L133 98.5L139 108.5L138 173.5C110 184.5 49 183.5 22 174.5L23 115.5L17 106.5L21 68.5Z" fill="#B48B65" stroke-width="6" stroke-linejoin="round" stroke="#6D6051"/>
+<path d="M21 68.5C21 56.5 136 54.5 139 68.5C142 82.5 22 84.5 21 68.5Z" fill="#C4A383" stroke-width="5" stroke="#6D6051"/>
+<path d="M38 68.5C57 64.5 101 64.5 121 68.5" stroke-width="4" stroke-linecap="round" stroke="#8C745C"/>
+<path d="M38 98.5H121L119 146.5L39 148.5L38 98.5Z" fill="#C6B9A0" stroke-width="5" stroke-linejoin="round" stroke="#786B59"/>
+<path d="M60 122C62.4853 122 64.5 119.985 64.5 117.5C64.5 115.015 62.4853 113 60 113C57.5147 113 55.5 115.015 55.5 117.5C55.5 119.985 57.5147 122 60 122Z" fill="#4F4D43"/>
+<path d="M99 122C101.485 122 103.5 119.985 103.5 117.5C103.5 115.015 101.485 113 99 113C96.5147 113 94.5 115.015 94.5 117.5C94.5 119.985 96.5147 122 99 122Z" fill="#4F4D43"/>
+<path d="M72 133.5H87" stroke-width="4" stroke-linecap="round" stroke="#4F4D43"/>
+<path d="M28 154.5L36 151.5L43 156.5L39 167.5L29 166.5L28 154.5Z" fill="#936C51"/>
+<path d="M116 84.5H125L127 92.5L120 95.5L115 90.5L116 84.5Z" fill="#936C51"/>
+<path d="M47 170.5C70 174.5 106 173.5 124 169.5" stroke-width="4" stroke="#806A54"/>
+</svg>
