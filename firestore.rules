@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /leaderboard/{entryId} {
+      // Public scores are readable by everyone; only authenticated anonymous users can submit.
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly([
+          'uid', 'player', 'score', 'mode', 'world', 'createdAt', 'version'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.player is string
+        && request.resource.data.player.size() >= 1
+        && request.resource.data.player.size() <= 16
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0
+        && request.resource.data.score <= 10000000
+        && request.resource.data.mode in ['classic', 'hardcore', 'timeTrial', 'noBonus']
+        && request.resource.data.world is int
+        && request.resource.data.world >= 0
+        && request.resource.data.world <= 3
+        && request.resource.data.createdAt is int
+        && request.resource.data.version == '5.0';
+      allow update, delete: if false;
+    }
+  }
+}
