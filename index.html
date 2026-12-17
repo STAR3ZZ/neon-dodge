@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#080b18">
-<title>NEON DODGE 7.0.1</title>
+<title>NEON DODGE 7.0.2</title>
 <style>
 :root{--cyan:#62efff;--pink:#ff4d9d;--gold:#ffd166;--ink:#070a16;--violet:#a78bfa}
 *{box-sizing:border-box}
@@ -99,7 +99,7 @@ button.secondary{background:#172647;color:#d9e8ff;border:1px solid #82a8e955;box
 <div id="game">
 <canvas id="c" width="520" height="920"></canvas>
 <div class="hud">
- <div class="hudtop"><div><div class="brand">NEON ARCADE // 07.0.1</div><div class="stats"><span class="pill" id="lives">♥ ♥ ♥</span><span class="pill" id="power">BONUS : AUCUN</span><span class="pill combo-pill" id="combo">COMBO ×0</span><span class="pill wave-pill" id="wave">VAGUE 1</span><span class="pill run-clock" id="runClock">CLASSIQUE</span></div></div><div><div class="score" id="score">0</div><div class="sub">SCORE</div></div></div>
+ <div class="hudtop"><div><div class="brand">NEON ARCADE // 07.0.2</div><div class="stats"><span class="pill" id="lives">♥ ♥ ♥</span><span class="pill" id="power">BONUS : AUCUN</span><span class="pill combo-pill" id="combo">COMBO ×0</span><span class="pill wave-pill" id="wave">VAGUE 1</span><span class="pill run-clock" id="runClock">CLASSIQUE</span></div></div><div><div class="score" id="score">0</div><div class="sub">SCORE</div></div></div>
  <div class="boss-hud hidden" id="bossHud"><div class="boss-title"><span id="bossName">BOSS</span><strong id="bossHealthText">100 / 100</strong></div><div class="boss-track"><i id="bossHealthFill"></i></div><div class="boss-hint">DASH À TRAVERS SES PROJECTILES POUR LE TOUCHER</div></div>
  <div class="bottom">GLISSE • SOURIS • FLÈCHES • ESPACE : SHIFT</div>
 </div>
@@ -248,7 +248,7 @@ function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&'
 function renderLocalLeaderboard(){leaderboard=JSON.parse(localStorage.getItem('nd4scores')||'[]');const local=leaderboard.slice().sort((a,b)=>b.score-a.score).slice(0,5);const html=local.map((v,i)=>'<div class="leader-row"><span>#'+(i+1)+' • '+escapeHtml(v.player||'JOUEUR')+' <span class="leader-mode">'+escapeHtml(v.mode||'CLASSIQUE')+'</span></span><strong>'+v.score+' PTS</strong></div>').join('');$('leaderRows').innerHTML='<div class="eyebrow">TES RECORDS LOCAUX</div>'+(html||'<p>Aucune partie enregistrée. Lance ton premier run !</p>')}
 async function refreshLeaderboard(){renderLocalLeaderboard();if(!cloudReady||!cloudDb){$('cloudStatus').textContent='CLASSEMENT LOCAL • FIREBASE À CONFIGURER';return}$('cloudStatus').textContent='CLASSEMENT MONDIAL • SYNCHRONISATION…';try{const snapshot=await cloudDb.collection('leaderboard').orderBy('score','desc').limit(10).get();const remote=snapshot.docs.map(d=>d.data());const html=remote.map((v,i)=>'<div class="leader-row"><span>#'+(i+1)+' • '+escapeHtml(v.player||'JOUEUR')+' <span class="leader-mode">'+escapeHtml(v.mode||'CLASSIQUE')+'</span></span><strong>'+Number(v.score||0)+' PTS</strong></div>').join('');$('leaderRows').innerHTML+='<div class="eyebrow" style="margin-top:16px">TOP 10 MONDIAL</div>'+(html||'<p>Pas encore de score mondial.</p>');$('cloudStatus').textContent='FIREBASE CONNECTÉ • CLASSEMENT MONDIAL ACTIF'}catch(error){$('cloudStatus').textContent='FIREBASE CONNECTÉ • LECTURE DU CLASSEMENT IMPOSSIBLE';console.warn('Firebase leaderboard read failed',error)}}
 function addLeaderboard(n){leaderboard=JSON.parse(localStorage.getItem('nd4scores')||'[]');leaderboard.push({score:n,date:Date.now(),player:profileName,mode:modeLabel(),world:world});leaderboard.sort((a,b)=>b.score-a.score);leaderboard=leaderboard.slice(0,20);localStorage.setItem('nd4scores',JSON.stringify(leaderboard));if(cloudReady)pushCloudScore(n).catch(error=>console.warn('Firebase score upload failed',error))}
-async function pushCloudScore(n){if(!cloudReady||!cloudDb||!cloudUser)return;await cloudDb.collection('leaderboard').add({uid:cloudUser.uid,player:profileName,score:Math.max(0,Math.floor(n)),mode:mode,world:world,createdAt:Date.now(),version:'7.0.1'})}
+async function pushCloudScore(n){if(!cloudReady||!cloudDb||!cloudUser)return;await cloudDb.collection('leaderboard').add({uid:cloudUser.uid,player:profileName,score:Math.max(0,Math.floor(n)),mode:mode,world:world,createdAt:Date.now(),version:'7.0.2'})}
 function updateBossHud(){
  const visible=!!boss&&state==='playing';
  $('bossHud').classList.toggle('hidden',!visible);
@@ -279,11 +279,12 @@ function reset(){player={x:W/2,y:H-145,r:16,tx:W/2,inv:0};obstacles=[];orbs=[];p
 function puff(px,py,color,n=14){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=rand(45,230);particles.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(.25,.75),max:.75,color,r:rand(2,5)})}}
 function showPopup(px,py,text,color='#62efff',life=.9){floatingTexts.push({x:px,y:py,text,color,life,max:life})}
 function bumpCombo(){
+ const previous=combo;
  combo=Math.min(combo+1,20);
  comboTimer=2.8;
  bestCombo=Math.max(bestCombo,combo);
  const rewards={5:40,10:100,15:180,20:300};
- const reward=rewards[combo];
+ const reward=combo>previous?rewards[combo]:0;
  if(reward){
   const awarded=reward*(multiplier>0?2:1);
   score+=awarded;
