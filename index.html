@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#080b18">
-<title>NEON DODGE 8.0</title>
+<title>NEON DODGE 8.1</title>
 <style>
 :root{--cyan:#62efff;--pink:#ff4d9d;--gold:#ffd166;--ink:#070a16;--violet:#a78bfa}
 *{box-sizing:border-box}
@@ -86,27 +86,27 @@ button.secondary{background:#172647;color:#d9e8ff;border:1px solid #82a8e955;box
 
 
 
-.dash-control{position:absolute;right:18px;bottom:54px;z-index:4;width:82px;height:82px;border-radius:50%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:radial-gradient(circle at 35% 25%,#d7ffff,#62efff 45%,#237dba);border:2px solid #d5fcff;box-shadow:0 0 18px #62efff99, inset 0 0 14px #ffffff88;color:#07101d;letter-spacing:.14em;font-size:12px;transition:filter .15s,transform .15s,opacity .15s}
-.dash-control small{font-size:8px;letter-spacing:.12em;font-weight:950}
-.dash-control.cooling{filter:grayscale(.8);opacity:.72;box-shadow:0 0 10px #62efff44}
-.dash-control:active{transform:scale(.92)}
-@keyframes dashPulse{0%,100%{box-shadow:0 0 14px #62efff77,inset 0 0 12px #fff8}50%{box-shadow:0 0 30px #62efffcc,inset 0 0 18px #fff}}
-.dash-control:not(.cooling){animation:dashPulse 1.6s infinite}
-@media(min-width:700px){.dash-control{right:22px;bottom:58px}}
+.pulse-control{position:absolute;right:18px;bottom:54px;z-index:4;width:82px;height:82px;border-radius:50%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:radial-gradient(circle at 35% 25%,#d7ffff,#62efff 45%,#237dba);border:2px solid #d5fcff;box-shadow:0 0 18px #62efff99, inset 0 0 14px #ffffff88;color:#07101d;letter-spacing:.14em;font-size:12px;transition:filter .15s,transform .15s,opacity .15s}
+.pulse-control small{font-size:8px;letter-spacing:.12em;font-weight:950}
+.pulse-control.cooling{filter:grayscale(.8);opacity:.72;box-shadow:0 0 10px #62efff44}
+.pulse-control:active{transform:scale(.92)}
+@keyframes energyPulse{0%,100%{box-shadow:0 0 14px #62efff77,inset 0 0 12px #fff8}50%{box-shadow:0 0 30px #62efffcc,inset 0 0 18px #fff}}
+.pulse-control:not(.cooling){animation:energyPulse 1.6s infinite}
+@media(min-width:700px){.pulse-control{right:22px;bottom:58px}}
 </style>
 </head>
 <body>
 <div id="game">
 <canvas id="c" width="520" height="920"></canvas>
 <div class="hud">
- <div class="hudtop"><div><div class="brand">NEON ARCADE // 08.0</div><div class="stats"><span class="pill" id="lives">♥ ♥ ♥</span><span class="pill" id="power">BONUS : AUCUN</span><span class="pill combo-pill" id="combo">COMBO ×0</span><span class="pill wave-pill" id="wave">VAGUE 1</span><span class="pill run-clock" id="runClock">CLASSIQUE</span></div></div><div><div class="score" id="score">0</div><div class="sub">SCORE</div></div></div>
- <div class="boss-hud hidden" id="bossHud"><div class="boss-title"><span id="bossName">BOSS</span><strong id="bossHealthText">100 / 100</strong></div><div class="boss-track"><i id="bossHealthFill"></i></div><div class="boss-hint">DASH À TRAVERS SES PROJECTILES POUR LE TOUCHER</div></div>
- <div class="bottom">GLISSE • SOURIS • FLÈCHES • ESPACE : SHIFT</div>
+ <div class="hudtop"><div><div class="brand">NEON ARCADE // 08.1</div><div class="stats"><span class="pill" id="lives">♥ ♥ ♥</span><span class="pill" id="power">BONUS : AUCUN</span><span class="pill combo-pill" id="combo">COMBO ×0</span><span class="pill wave-pill" id="wave">VAGUE 1</span><span class="pill run-clock" id="runClock">CLASSIQUE</span></div></div><div><div class="score" id="score">0</div><div class="sub">SCORE</div></div></div>
+ <div class="boss-hud hidden" id="bossHud"><div class="boss-title"><span id="bossName">BOSS</span><strong id="bossHealthText">100 / 100</strong></div><div class="boss-track"><i id="bossHealthFill"></i></div><div class="boss-hint">ONDE À IMPACTER LES PROJECTILES POUR LES RENVOYER</div></div>
+ <div class="bottom">GLISSE • SOURIS • FLÈCHES • ESPACE : ONDE</div>
 </div>
-<button type="button" class="dash-control hidden" id="dashBtn" aria-label="Déclencher NEON SHIFT"><span>SHIFT</span><small id="dashState">PRÊT</small></button>
+<button type="button" class="pulse-control hidden" id="dashBtn" aria-label="Déclencher l’onde d’énergie"><span>ONDE</span><small id="dashState">PRÊT</small></button>
 <div class="overlay" id="menu"><div class="panel">
  <div class="eyebrow">UN ARCADE GAME • SURVIS • PROGRESSE</div><h1>NEON <span>DODGE</span></h1>
- <p>Lis le terrain, enchaîne les esquives et déclenche ton <strong>NEON SHIFT</strong> pour traverser le danger. Chaque monde possède maintenant sa propre menace. Tiens le plus longtemps possible et maîtrise ton timing.</p>
+ <p>Lis le terrain, enchaîne les esquives et déclenche ton <strong>ONDE DE CHOC</strong> pour repousser les dangers et retourner les tirs ennemis. Chaque monde possède maintenant sa propre menace. Tiens le plus longtemps possible et maîtrise ton timing.</p>
  <div class="actions"><button id="start">JOUER</button><button class="secondary" id="how">COMMENT JOUER</button></div>
  <div class="menurow"><button class="secondary toggle" id="mode">MODE : CLASSIQUE</button><button class="secondary toggle" id="skin">SKIN : CYAN</button></div><div class="menurow"><button class="secondary toggle" id="locker">MON CASIER</button><button class="secondary toggle" id="missionsBtn">MISSIONS</button></div><div class="menurow"><button class="secondary toggle" id="worldBtn">MONDE : NÉON</button><button class="secondary toggle" id="leaderBtn">CLASSEMENT</button></div>
  <div class="menurow"><button class="secondary toggle" id="sound">SON : ON</button><button class="secondary toggle profile-edit" id="profileBtn">MON PROFIL</button></div>
@@ -116,7 +116,7 @@ button.secondary{background:#172647;color:#d9e8ff;border:1px solid #82a8e955;box
 <div class="overlay hidden" id="leaderboardView"><div class="panel"><div class="eyebrow">TES MEILLEURES PARTIES</div><h1>TOP <span>SCORES</span></h1><div class="cloud-status" id="cloudStatus">CLASSEMENT LOCAL • FIREBASE À CONFIGURER</div><div id="leaderRows"></div><button class="secondary" id="closeLeader">RETOUR</button></div></div><div class="overlay hidden" id="missionsView"><div class="panel"><div class="eyebrow">OBJECTIFS QUOTIDIENS</div><h1>TES <span>MISSIONS</span></h1><div class="crystal-total" id="missionWallet">✦ 0 CRISTAUX</div><div class="mission-list" id="missionList"></div><button class="secondary" id="closeMissions">RETOUR</button></div></div>
 <div class="overlay hidden" id="pause"><div class="panel"><div class="eyebrow">PAUSE</div><h1>REPRENDS <span>TON SOUFFLE</span></h1><p>La partie est suspendue.</p><div class="actions"><button id="resume">REPRENDRE</button><button class="secondary" id="quit">QUITTER</button></div></div></div>
 <div class="overlay hidden" id="end"><div class="panel"><div class="eyebrow">FIN DE PARTIE</div><h1 id="endtitle">BIEN JOUÉ</h1><div class="result">Score : <strong id="final">0</strong><br>Record : <strong id="record">0</strong><br>Orbes collectées : <strong id="collected">0</strong><br>Esquives parfaites : <strong id="nearMissStat">0</strong><br>Meilleur combo : <strong id="bestComboStat">0</strong><br>Obstacles traversés : <strong id="phaseStat">0</strong><br>Boss : <strong id="bossResult">NON RENCONTRÉ</strong><br>Expérience gagnée : <strong id="runXP">+0 XP</strong><br>Niveau : <strong id="runLevel">1</strong></div><p id="mission">Encore une partie pour battre ton record ?</p><div class="actions"><button id="retry">REJOUER</button><button class="secondary" id="home">MENU</button></div></div></div>
-<div class="overlay hidden" id="help"><div class="panel"><div class="eyebrow">RÈGLES</div><h1>COMMENT <span>JOUER</span></h1><p>Déplace-toi avec la souris, ton doigt ou les flèches. Appuie sur ESPACE ou SHIFT pour faire un dash directionnel : il traverse les dangers et peut renvoyer les tirs du boss. Le boss arrive après environ 42 secondes. Dash à travers ses projectiles pour lui infliger des dégâts.</p>
+<div class="overlay hidden" id="help"><div class="panel"><div class="eyebrow">RÈGLES</div><h1>COMMENT <span>JOUER</span></h1><p>Déplace-toi avec la souris, ton doigt ou les flèches. Appuie sur ESPACE ou sur le bouton ONDE pour libérer une onde d’énergie autour de ton personnage. Elle repousse les obstacles proches et renvoie les projectiles du boss vers lui. Le timing est essentiel : déclenche-la juste avant que les attaques t’atteignent. Le boss arrive après environ 42 secondes.</p>
 <div class="eyebrow">LES BONUS — CE QU'ILS FONT</div>
 <div class="power-legend">
  <div class="power-item"><b>✦ POINTS +35</b>Ajoute immédiatement des points au score.</div>
@@ -133,12 +133,12 @@ button.secondary{background:#172647;color:#d9e8ff;border:1px solid #82a8e955;box
 <script>
 (()=>{
 const c=document.getElementById('c'),x=c.getContext('2d'),W=520,H=920,$=id=>document.getElementById(id);
-let state='menu',player,obstacles=[],orbs=[],particles=[],trails=[],stars=[],floatingTexts=[],score=0,lives=3,got=0,time=0,spawn=0,orbSpawn=2.5,slow=0,shield=0,magnet=0,multiplier=0,combo=0,comboTimer=0,wave=1,waveClock=24,nearMisses=0,bestCombo=0,phaseHits=0,boss=null,bossShots=[],bossSpawned=false,bossWarning=0,bossDefeated=false,timeLeft=60,dashCooldown=0,dashTimer=0,dashDir=1,lastFacing=1,worldHazardClock=12,worldWarning=0,hazardWarned=false,soundOn=true,audio=null,last=0,shake=0,pointer=null,keys={},best=+(localStorage.getItem('nd3best')||0),mode='classic',world=+(localStorage.getItem('nd4world')||0),leaderboard=JSON.parse(localStorage.getItem('nd4scores')||'[]'),skinIndex=+(localStorage.getItem('nd4skin')||0),totalOrbs=+(localStorage.getItem('nd3orbs')||0),crystals=+(localStorage.getItem('nd3crystals')||0),ownedSkins=JSON.parse(localStorage.getItem('nd4owned')||'[0]'),xpTotal=Math.max(0,+(localStorage.getItem('nd5xp')||0)),profileName=(localStorage.getItem('nd5profile')||'JOUEUR');
+let state='menu',player,obstacles=[],orbs=[],particles=[],trails=[],stars=[],floatingTexts=[],score=0,lives=3,got=0,time=0,spawn=0,orbSpawn=2.5,slow=0,shield=0,magnet=0,multiplier=0,combo=0,comboTimer=0,wave=1,waveClock=24,nearMisses=0,bestCombo=0,phaseHits=0,boss=null,bossShots=[],bossSpawned=false,bossWarning=0,bossDefeated=false,timeLeft=60,pulseCooldown=0,pulseTimer=0,unusedDashDir=1,unusedFacing=1,worldHazardClock=12,worldWarning=0,hazardWarned=false,soundOn=true,audio=null,last=0,shake=0,pointer=null,keys={},best=+(localStorage.getItem('nd3best')||0),mode='classic',world=+(localStorage.getItem('nd4world')||0),leaderboard=JSON.parse(localStorage.getItem('nd4scores')||'[]'),skinIndex=+(localStorage.getItem('nd4skin')||0),totalOrbs=+(localStorage.getItem('nd3orbs')||0),crystals=+(localStorage.getItem('nd3crystals')||0),ownedSkins=JSON.parse(localStorage.getItem('nd4owned')||'[0]'),xpTotal=Math.max(0,+(localStorage.getItem('nd5xp')||0)),profileName=(localStorage.getItem('nd5profile')||'JOUEUR');
 let cloudDb=null,cloudUser=null,cloudReady=false,cloudLoading=false;
 const gameModes=[{id:'classic',label:'CLASSIQUE',desc:'3 vies • bonus activés'},{id:'hardcore',label:'HARDCORE',desc:'1 vie • bonus activés'},{id:'timeTrial',label:'60 SECONDES',desc:'1 vie • score maximum en 60 secondes'},{id:'noBonus',label:'SANS BONUS',desc:'3 vies • aucune orbe ni pouvoir'}];
 const worlds=[{name:'NÉON',a:'#192b55',b:'#070a17',grid:'#8aa8ff0b'},{name:'CYBERPUNK',a:'#421d50',b:'#10091d',grid:'#ff4d9d12'},{name:'ESPACE',a:'#142d49',b:'#030712',grid:'#62efff12'},{name:'VOLCAN',a:'#512516',b:'#100806',grid:'#ff9d4512'}];
 const bossProfiles=[
- {name:'SENTINEL',title:'LE GARDIEN DU NÉON',color:'#62efff',hint:'TIRS CIBLÉS • SHIFT POUR RENVOYER'},
+ {name:'SENTINEL',title:'LE GARDIEN DU NÉON',color:'#62efff',hint:'TIRS CIBLÉS • ONDE POUR RENVOYER'},
  {name:'OVERCLOCK',title:'L’EXÉCUTEUR CYBER',color:'#ff4d9d',hint:'LAMES CROISÉES • TROUVE LE PASSAGE'},
  {name:'SINGULARITÉ',title:'LE CŒUR DU NÉANT',color:'#b99aff',hint:'ORBES COURBÉES • ANTICIPE LEUR TRAJECTOIRE'},
  {name:'MAGMA CORE',title:'LE COLOSSE EN FUSION',color:'#ff743d',hint:'SALVES INCANDESCENTES • BOUGE SANS CESSE'}
@@ -268,7 +268,7 @@ function updateBossHud(){
   $('bossHud').style.boxShadow='0 0 24px '+profile.color+'33';
   $('bossHealthFill').style.background='linear-gradient(90deg,'+profile.color+',#ffffff)';
   $('bossHealthFill').style.boxShadow='0 0 12px '+profile.color;
-  $('bossHud').querySelector('.boss-hint').textContent=profile.hint+' • SHIFT POUR PARRER';
+  $('bossHud').querySelector('.boss-hint').textContent=profile.hint+' • ONDE POUR PARRER';
  }
 }
 function updateHud(){
@@ -283,11 +283,11 @@ function updateHud(){
  $('combo').textContent='COMBO ×'+(comboTimer>0?combo:0);
  $('wave').textContent='VAGUE '+wave;
  $('runClock').textContent=mode==='timeTrial'?'TEMPS '+Math.ceil(timeLeft)+'s':modeLabel();
- $('dashState').textContent=dashCooldown>0?dashCooldown.toFixed(1)+'s':'PRÊT';
- $('dashBtn').classList.toggle('cooling',dashCooldown>0);
+ $('dashState').textContent=pulseCooldown>0?pulseCooldown.toFixed(1)+'s':'PRÊT';
+ $('dashBtn').classList.toggle('cooling',pulseCooldown>0);
  updateBossHud();
 }
-function reset(){player={x:W/2,y:H-145,r:16,tx:W/2,inv:0};obstacles=[];orbs=[];particles=[];trails=[];floatingTexts=[];score=0;lives=(mode==='hardcore'||mode==='timeTrial')?1:3;got=0;nearMisses=0;bestCombo=0;phaseHits=0;boss=null;bossShots=[];bossSpawned=false;bossWarning=0;bossDefeated=false;runXp=0;time=0;timeLeft=60;spawn=.5;orbSpawn=mode==='noBonus'?999:2.2;slow=0;shield=0;magnet=0;multiplier=0;combo=0;comboTimer=0;wave=1;waveClock=24;dashCooldown=0;dashTimer=0;dashDir=1;lastFacing=1;worldHazardClock=world===0?999:(world===2?10:8);worldWarning=0;hazardWarned=false;shake=0;state='playing';show('');updateHud();beep(620,.1)}
+function reset(){player={x:W/2,y:H-145,r:16,tx:W/2,inv:0};obstacles=[];orbs=[];particles=[];trails=[];floatingTexts=[];score=0;lives=(mode==='hardcore'||mode==='timeTrial')?1:3;got=0;nearMisses=0;bestCombo=0;phaseHits=0;boss=null;bossShots=[];bossSpawned=false;bossWarning=0;bossDefeated=false;runXp=0;time=0;timeLeft=60;spawn=.5;orbSpawn=mode==='noBonus'?999:2.2;slow=0;shield=0;magnet=0;multiplier=0;combo=0;comboTimer=0;wave=1;waveClock=24;pulseCooldown=0;pulseTimer=0;unusedDashDir=1;unusedFacing=1;worldHazardClock=world===0?999:(world===2?10:8);worldWarning=0;hazardWarned=false;shake=0;state='playing';show('');updateHud();beep(620,.1)}
 function puff(px,py,color,n=14){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=rand(45,230);particles.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(.25,.75),max:.75,color,r:rand(2,5)})}}
 function showPopup(px,py,text,color='#62efff',life=.9){floatingTexts.push({x:px,y:py,text,color,life,max:life})}
 function bumpCombo(){
@@ -306,21 +306,21 @@ function bumpCombo(){
  }
  return combo;
 }
-function dash(){
- if(state!=='playing'||dashCooldown>0||!player)return;
- const delta=player.tx-player.x;
- dashDir=Math.abs(delta)>18?Math.sign(delta):lastFacing;
- if(keys.ArrowLeft||keys.a)dashDir=-1;
- if(keys.ArrowRight||keys.d)dashDir=1;
- pointer=null;
- dashTimer=.24;
- dashCooldown=3.2;
- player.inv=Math.max(player.inv,.38);
- player.tx=Math.max(24,Math.min(W-24,player.x+dashDir*190));
- shake=Math.max(shake,4);
- puff(player.x,player.y,'#62efff',16);
- showPopup(player.x,player.y-42,'NEON SHIFT','#62efff',.75);
- beep(780,.12,'sawtooth',.045);
+function getPulseRadius(){
+ if(pulseTimer<=0)return 0;
+ const progress=1-Math.max(0,pulseTimer)/.46;
+ return 26+Math.min(1,progress)*148;
+}
+function activatePulse(){
+ if(state!=='playing'||pulseCooldown>0||!player)return;
+ pulseTimer=.46;
+ pulseCooldown=3.25;
+ player.inv=Math.max(player.inv,.52);
+ shake=Math.max(shake,5);
+ puff(player.x,player.y,'#d9ffff',24);
+ showPopup(player.x,player.y-48,'ONDE DE CHOC !','#8ffaff',.9);
+ beep(980,.18,'sine',.055);
+ setTimeout(()=>{},0);
 }
 function spawnWorldHazard(){
  if(world===1){
@@ -388,7 +388,7 @@ function updateBoss(dt){
   if(bossWarning===0&&!boss){
    boss={x:W/2,y:145,r:48,hp:100,maxHp:100,age:0,attackClock:1.15,flash:0,world,attackPulse:0};
    bossShots=[];
-   showPopup(W/2,H*.28,'BOSS • RENVOIE SES TIRS AVEC SHIFT','#ffb5d3',1.8);
+   showPopup(W/2,H*.28,'BOSS • RENVOIE SES TIRS AVEC ONDE','#ffb5d3',1.8);
    updateBossHud();
    beep(440,.2,'triangle',.04);
   }
@@ -408,20 +408,32 @@ function updateBoss(dt){
  }
  for(const shot of bossShots){
   if(shot.dead)continue;
+  if(shot.reflected){
+   const dx=boss.x-shot.x,dy=boss.y-shot.y,d=Math.hypot(dx,dy)||1;
+   shot.vx=dx/d*690;shot.vy=dy/d*690;
+   shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;shot.life-=dt;
+   if(d<boss.r+shot.r+7){
+    shot.dead=true;boss.hp=Math.max(0,boss.hp-20);boss.flash=.28;phaseHits++;
+    const reward=90*(multiplier>0?2:1);score+=reward;bumpCombo();
+    showPopup(boss.x,boss.y-58,'ONDE RENVOYÉE • -20 PV','#d9ffff',1.05);
+    puff(boss.x,boss.y,'#8ffaff',22);beep(1120,.13,'sine',.05);
+    if(boss.hp<=0){defeatBoss();break}
+   }
+   continue;
+  }
   if(shot.curve){const a=shot.curve*dt,cs=Math.cos(a),sn=Math.sin(a),vx=shot.vx,vy=shot.vy;shot.vx=vx*cs-vy*sn;shot.vy=vx*sn+vy*cs}
   shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;shot.life-=dt;shot.age+=dt;
   const d=Math.hypot(player.x-shot.x,player.y-shot.y);
-  if(d<player.r+shot.r+2){
-   shot.dead=true;
-   if(dashTimer>0){
-    boss.hp=Math.max(0,boss.hp-20);boss.flash=.2;phaseHits++;score+=90*(multiplier>0?2:1);bumpCombo();
-    showPopup(player.x,player.y-30,'TIR RENVOYÉ • BOSS -20','#62efff',1.05);
-    puff(shot.x,shot.y,'#62efff',18);beep(920,.12,'triangle',.04);
-    if(boss.hp<=0){defeatBoss();break}
-   }else if(player.inv<=0){
-    hit();
-    if(state!=='playing')break;
-   }
+  if(pulseTimer>0&&d<=getPulseRadius()+shot.r){
+   shot.reflected=true;shot.curve=0;shot.life=3.2;shot.color='#dfffff';
+   puff(shot.x,shot.y,'#a8ffff',12);
+   showPopup(shot.x,shot.y-18,'RENVOI !','#d9ffff',.65);
+   beep(760,.08,'sine',.035);
+   continue;
+  }
+  if(d<player.r+shot.r+2&&player.inv<=0){
+   shot.dead=true;hit();
+   if(state!=='playing')break;
   }
  }
  bossShots=bossShots.filter(shot=>!shot.dead&&shot.life>0&&shot.x>-30&&shot.x<W+30&&shot.y>-40&&shot.y<H+40);
@@ -438,8 +450,8 @@ function spawnFormation(){
 function spawnOrb(){let roll=Math.random(),type=roll<.14?'slow':roll<.27?'magnet':roll<.39?'double':roll<.49?'shield':'score';orbs.push({x:rand(38,W-38),y:-28,r:15,vy:rand(210,280)+time*1.5,phase:rand(0,6),type})}
 function hit(){if(player.inv>0)return;if(shield>0){shield=0;player.inv=1;puff(player.x,player.y,'#62efff',24);beep(900,.16,'triangle');return}lives--;player.inv=1.2;shake=13;puff(player.x,player.y,'#ff4d9d',22);beep(150,.22,'sawtooth');updateHud();if(lives<=0)finish()}
 function finish(){if(state!=='playing')return;state='end';updateMissionProgress();let n=Math.floor(score);if(n>=dailyTarget&&!dailyDone){dailyDone=true;localStorage.setItem('nd3daily',dayKey)}if(n>best){best=n;localStorage.setItem('nd3best',best);$('endtitle').textContent='NOUVEAU RECORD'}else $('endtitle').textContent='BIEN JOUÉ';const progression=awardRunXP(n);addLeaderboard(n);$('final').textContent=n;$('record').textContent=best;$('collected').textContent=got;$('nearMissStat').textContent=nearMisses;$('bestComboStat').textContent=bestCombo;$('phaseStat').textContent=phaseHits;$('bossResult').textContent=bossDefeated?'VAINCU • +75 CRISTAUX':bossSpawned?'NON VAINCU':'NON RENCONTRÉ';$('runXP').textContent='+'+progression.earned+' XP';$('runLevel').textContent=getLevelInfo().level+(progression.levels?' (+'+progression.levels+')':'');$('mission').textContent=mode==='timeTrial'?'Temps écoulé ! Défi de 60 secondes terminé.':dailyDone?'Défi quotidien validé ! Reviens demain pour le prochain.':'Défi du jour : '+dailyTarget+' points. '+(n>=dailyTarget?'Bravo !':'Tu peux encore y arriver !');updateAchievements();show('end');refreshMenu();refreshCollection();beep(220,.3,'triangle')}
-function update(dt){if(state!=='playing')return;time+=dt;if(mode==='timeTrial'){timeLeft=Math.max(0,60-time);if(timeLeft<=0){finish();return}}score+=dt*(10+Math.min(12,time*.22))*(multiplier>0?2:1);if(player.inv>0)player.inv-=dt;if(dashCooldown>0)dashCooldown=Math.max(0,dashCooldown-dt);if(shield>0)shield-=dt;if(slow>0)slow-=dt;if(magnet>0)magnet-=dt;if(multiplier>0)multiplier-=dt;if(comboTimer>0)comboTimer-=dt;else combo=0;
-let move=560*dt;if(keys.ArrowLeft||keys.a){player.tx-=move;lastFacing=-1}if(keys.ArrowRight||keys.d){player.tx+=move;lastFacing=1}if(pointer!==null){if(Math.abs(pointer-player.tx)>3)lastFacing=Math.sign(pointer-player.tx);player.tx=pointer}if(world===2){for(const b of obstacles){if(b.kind==='singularity'){const dx=b.x+b.w/2-player.x,dy=b.y+b.h/2-player.y,d=Math.hypot(dx,dy);if(d<190&&d>1)player.tx+=dx*dt*.72*(1-d/190)}}}if(magnet>0)orbs.forEach(o=>{if(o.type==='score'||o.type==='double'||o.type==='slow'||o.type==='magnet'||o.type==='shield'){let dx=player.x-o.x,dy=player.y-o.y,d=Math.hypot(dx,dy);if(d<190&&d>1){o.x+=dx/d*dt*260;o.y+=dy/d*dt*260}}});player.tx=Math.max(24,Math.min(W-24,player.tx));if(dashTimer>0){player.x=Math.max(24,Math.min(W-24,player.x+dashDir*950*dt));player.tx=player.x;dashTimer=Math.max(0,dashTimer-dt)}else player.x+=(player.tx-player.x)*Math.min(1,dt*14);if(!player.trailClock)player.trailClock=0;player.trailClock-=dt;if(player.trailClock<=0){trails.push({x:player.x,y:player.y,life:.34,max:.34,color:skins[skinIndex].color});player.trailClock=.035;}updateMissionProgress();
+function update(dt){if(state!=='playing')return;time+=dt;if(mode==='timeTrial'){timeLeft=Math.max(0,60-time);if(timeLeft<=0){finish();return}}score+=dt*(10+Math.min(12,time*.22))*(multiplier>0?2:1);if(player.inv>0)player.inv-=dt;if(pulseCooldown>0)pulseCooldown=Math.max(0,pulseCooldown-dt);if(pulseTimer>0)pulseTimer=Math.max(0,pulseTimer-dt);if(shield>0)shield-=dt;if(slow>0)slow-=dt;if(magnet>0)magnet-=dt;if(multiplier>0)multiplier-=dt;if(comboTimer>0)comboTimer-=dt;else combo=0;
+let move=560*dt;if(keys.ArrowLeft||keys.a){player.tx-=move}if(keys.ArrowRight||keys.d){player.tx+=move}if(pointer!==null){player.tx=pointer}if(world===2){for(const b of obstacles){if(b.kind==='singularity'){const dx=b.x+b.w/2-player.x,dy=b.y+b.h/2-player.y,d=Math.hypot(dx,dy);if(d<190&&d>1)player.tx+=dx*dt*.72*(1-d/190)}}}if(magnet>0)orbs.forEach(o=>{if(o.type==='score'||o.type==='double'||o.type==='slow'||o.type==='magnet'||o.type==='shield'){let dx=player.x-o.x,dy=player.y-o.y,d=Math.hypot(dx,dy);if(d<190&&d>1){o.x+=dx/d*dt*260;o.y+=dy/d*dt*260}}});player.tx=Math.max(24,Math.min(W-24,player.tx));player.x+=(player.tx-player.x)*Math.min(1,dt*14);if(!player.trailClock)player.trailClock=0;player.trailClock-=dt;if(player.trailClock<=0){trails.push({x:player.x,y:player.y,life:.34,max:.34,color:skins[skinIndex].color});player.trailClock=.035;}updateMissionProgress();
 let factor=slow>0?.48:1;spawn-=dt;if(spawn<=0){spawnObstacle();spawn=Math.max(.24,.76-time*.006)}
 waveClock-=dt;
 if(waveClock<=0){
@@ -467,12 +479,24 @@ if(mode!=='noBonus'){orbSpawn-=dt;if(orbSpawn<=0){spawnOrb();orbSpawn=rand(3.2,5
 updateBoss(dt);
 if(state!=='playing')return;
 obstacles.forEach(b=>{b.x+=b.vx*dt*factor;b.y+=b.vy*dt*factor;b.rot+=b.vr*dt;if(b.x<0||b.x+b.w>W)b.vx*=-1});obstacles=obstacles.filter(b=>b.y<H+100);
+if(pulseTimer>0){
+ const radius=getPulseRadius();
+ obstacles=obstacles.filter(b=>{
+  const ox=b.x+b.w/2,oy=b.y+b.h/2,d=Math.hypot(player.x-ox,player.y-oy);
+  if(d<=radius+Math.max(b.w,b.h)*.28){
+   phaseHits++;const reward=12*(multiplier>0?2:1);score+=reward;
+   showPopup(ox,oy,'REPoussÉ • +'+reward,'#8ffaff',.75);puff(ox,oy,'#9bffff',12);
+   return false;
+  }
+  return true;
+ });
+}
 for(let b of obstacles){
  let distance,cx,cy;
  if(b.kind==='singularity'){
   distance=Math.hypot(player.x-(b.x+b.w/2),player.y-(b.y+b.h/2))-27;
   if(distance<player.r+1){
-   if(dashTimer>0){b.y=H+200;const phaseBonus=14*(multiplier>0?2:1);score+=phaseBonus;phaseHits++;bumpCombo();showPopup(player.x,player.y-34,'PHASE +'+phaseBonus,'#62efff',.8);puff(player.x,player.y,'#62efff',12)}
+   if(pulseTimer>0){b.y=H+200;const phaseBonus=14*(multiplier>0?2:1);score+=phaseBonus;phaseHits++;bumpCombo();showPopup(player.x,player.y-34,'PHASE +'+phaseBonus,'#62efff',.8);puff(player.x,player.y,'#62efff',12)}
    else{b.y=H+200;hit();if(state!=='playing')return}
   }else if(!b.nearMissAwarded&&distance<player.r+18&&Math.abs(player.y-(b.y+b.h/2))<b.h*.8){
    b.nearMissAwarded=true;nearMisses++;bumpCombo();const gravityBonus=24*(multiplier>0?2:1);score+=gravityBonus;showPopup(player.x,player.y-30,'GRAVITÉ ÉVITÉE +'+gravityBonus,'#c5a6ff',1);puff(player.x,player.y,'#c5a6ff',8)
@@ -482,7 +506,7 @@ for(let b of obstacles){
  cx=Math.max(b.x,Math.min(player.x,b.x+b.w));cy=Math.max(b.y,Math.min(player.y,b.y+b.h));
  distance=Math.hypot(player.x-cx,player.y-cy);
  if(distance<player.r+1){
-  if(dashTimer>0){b.y=H+200;const phaseBonus=14*(multiplier>0?2:1);score+=phaseBonus;phaseHits++;bumpCombo();showPopup(player.x,player.y-34,'PHASE +'+phaseBonus,'#62efff',.8);puff(player.x,player.y,'#62efff',10)}
+  if(pulseTimer>0){b.y=H+200;const phaseBonus=14*(multiplier>0?2:1);score+=phaseBonus;phaseHits++;bumpCombo();showPopup(player.x,player.y-34,'PHASE +'+phaseBonus,'#62efff',.8);puff(player.x,player.y,'#62efff',10)}
   else{b.y=H+200;hit();if(state!=='playing')return}
  }
  else if(!b.nearMissAwarded&&distance<player.r+17&&b.y<player.y+70&&b.y+b.h>player.y-70){
@@ -601,8 +625,11 @@ if(world===3){x.save();x.globalAlpha=.13;x.strokeStyle='#ff743d';x.lineWidth=3;f
 stars.forEach(s=>{x.globalAlpha=.25+s.s*.12;x.fillStyle='#b9d9ff';x.fillRect(s.x,s.y,s.s,s.s)});x.globalAlpha=1;
 if(boss){drawBossCharacter()}
 bossShots.forEach(shot=>{
- x.save();x.translate(shot.x,shot.y);x.rotate(Math.atan2(shot.vy,shot.vx));x.shadowBlur=shot.type==='fire'?28:22;x.shadowColor=shot.color;
- if(shot.type==='blade'){
+ x.save();x.translate(shot.x,shot.y);x.rotate(Math.atan2(shot.vy,shot.vx));x.shadowBlur=shot.reflected?34:(shot.type==='fire'?28:22);x.shadowColor=shot.reflected?'#9fffff':shot.color;
+ if(shot.reflected){
+  x.fillStyle='#ffffff';x.strokeStyle='#62efff';x.lineWidth=3;x.beginPath();x.arc(0,0,shot.r+5,0,Math.PI*2);x.fill();x.stroke();
+  x.strokeStyle='#ffffff';x.lineWidth=2;x.beginPath();x.arc(0,0,shot.r+10,shot.age*8,shot.age*8+Math.PI*1.35);x.stroke();
+ }else if(shot.type==='blade'){
   x.fillStyle='#ff9bd0';x.strokeStyle='#ffffff';x.lineWidth=2;
   x.beginPath();x.moveTo(20,0);x.lineTo(0,-9);x.lineTo(-18,0);x.lineTo(0,9);x.closePath();x.fill();x.stroke();
   x.strokeStyle='#ff4d9d';x.lineWidth=3;x.beginPath();x.moveTo(-13,0);x.lineTo(13,0);x.stroke();
@@ -640,7 +667,7 @@ if(bossWarning>0&&state==='playing'){
  x.globalAlpha=.95;x.fillStyle='#5a1238';x.fillRect(W/2-150,H*.36,300,58);
  x.strokeStyle='#ff79bd';x.lineWidth=2;x.strokeRect(W/2-150,H*.36,300,58);
  x.fillStyle='#fff';x.font='950 20px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText('BOSS EN APPROCHE',W/2,H*.36+22);
- x.font='900 10px system-ui';x.fillText('PRÉPARE TON NEON SHIFT',W/2,H*.36+42);
+ x.font='900 10px system-ui';x.fillText('PRÉPARE TON ONDE DE CHOC',W/2,H*.36+42);
  x.restore();
 }
 if(worldWarning>0&&state==='playing'){
@@ -650,13 +677,20 @@ if(worldWarning>0&&state==='playing'){
  x.fillStyle='#fff';x.font='950 12px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText('⚠ DANGER IMMINENT',W/2,98);
  x.restore();
 }
-if(player&&state==='playing'){x.save();if(player.inv>0&&Math.floor(time*15)%2===0)x.globalAlpha=.35;const sk=skins[skinIndex];x.translate(player.x,player.y);x.rotate(Math.sin(time*5)*.09+(player.tx-player.x)*.0008);let pulse=1+Math.sin(time*7)*.055;x.scale(pulse,pulse);x.shadowBlur=dashTimer>0?48:32;x.shadowColor=dashTimer>0?'#62efff':sk.color;x.fillStyle=sk.color;x.strokeStyle=sk.color;x.lineJoin='round';if(dashTimer>0){x.globalAlpha=.32;x.strokeStyle='#62efff';x.lineWidth=5;x.beginPath();x.ellipse(0,0,player.r+24,player.r+10,0,0,Math.PI*2);x.stroke();x.globalAlpha=1}drawSkinImage(sk,player.r);
+if(player&&state==='playing'){x.save();if(player.inv>0&&Math.floor(time*15)%2===0)x.globalAlpha=.35;const sk=skins[skinIndex];x.translate(player.x,player.y);x.rotate(Math.sin(time*5)*.09+(player.tx-player.x)*.0008);let pulse=1+Math.sin(time*7)*.055;x.scale(pulse,pulse);x.shadowBlur=pulseTimer>0?54:32;x.shadowColor=pulseTimer>0?'#8ffaff':sk.color;x.fillStyle=sk.color;x.strokeStyle=sk.color;x.lineJoin='round';if(pulseTimer>0){
+ const progress=1-pulseTimer/.46,radius=getPulseRadius(),alpha=Math.max(.08,1-progress*.68);
+ x.save();x.globalAlpha=alpha;x.shadowBlur=32;x.shadowColor='#62efff';x.strokeStyle='#eaffff';x.lineWidth=7;x.beginPath();x.arc(0,0,radius,0,Math.PI*2);x.stroke();
+ x.globalAlpha=alpha*.78;x.strokeStyle='#62efff';x.lineWidth=3;x.beginPath();x.arc(0,0,radius-11,0,Math.PI*2);x.stroke();
+ x.globalAlpha=alpha*.95;x.lineWidth=4;x.strokeStyle='#ffffff';
+ for(let k=0;k<4;k++){const a=time*5+k*Math.PI/2;x.beginPath();x.arc(0,0,radius+5,a,a+.48);x.stroke()}
+ x.restore();
+}drawSkinImage(sk,player.r);
 x.translate(-player.x,-player.y);x.strokeStyle=shield>0?'#ffd166':sk.color+'aa';x.lineWidth=3;x.beginPath();x.arc(player.x,player.y,player.r+(shield>0?13:8),0,Math.PI*2);x.stroke();x.restore()}
 x.restore();requestAnimationFrame(loop)}
 function loop(t){let dt=Math.min(.033,(t-last)/1000||0);last=t;update(dt);draw()}
 function setPointer(e){let r=c.getBoundingClientRect();pointer=(e.clientX-r.left)/r.width*W}
-c.addEventListener('pointermove',e=>{if(state==='playing')setPointer(e)});c.addEventListener('pointerdown',e=>{if(state==='playing')setPointer(e)});$('dashBtn').addEventListener('pointerdown',e=>{e.preventDefault();dash()});
-window.addEventListener('keydown',e=>{keys[e.key]=true;if(e.code==='Space'){e.preventDefault();if(state==='playing')dash()}if(e.key==='Escape'&&state==='playing'){state='pause';show('pause')}else if(e.key==='Escape'&&state==='pause')resume();if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});
+c.addEventListener('pointermove',e=>{if(state==='playing')setPointer(e)});c.addEventListener('pointerdown',e=>{if(state==='playing')setPointer(e)});$('dashBtn').addEventListener('pointerdown',e=>{e.preventDefault();activatePulse()});
+window.addEventListener('keydown',e=>{keys[e.key]=true;if(e.code==='Space'){e.preventDefault();if(state==='playing')activatePulse()}if(e.key==='Escape'&&state==='playing'){state='pause';show('pause')}else if(e.key==='Escape'&&state==='pause')resume();if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});
 window.addEventListener('keyup',e=>keys[e.key]=false);
 function resume(){state='playing';show('')}
 $('mode').onclick=()=>{let index=gameModes.findIndex(v=>v.id===mode);mode=gameModes[(index+1)%gameModes.length].id;refreshModeButton();const info=gameModes.find(v=>v.id===mode);$('daily').textContent=info.desc+' • '+(mode==='timeTrial'?'60 secondes chrono':'mode sélectionné');beep(580,.07)};
