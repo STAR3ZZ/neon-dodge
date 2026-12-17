@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#080b18">
-<title>NEON DODGE 8.2.1</title>
+<title>NEON DODGE 8.3</title>
 <style>
 :root{--cyan:#62efff;--pink:#ff4d9d;--gold:#ffd166;--ink:#070a16;--violet:#a78bfa}
 *{box-sizing:border-box}
@@ -99,7 +99,7 @@ button.secondary{background:#172647;color:#d9e8ff;border:1px solid #82a8e955;box
 <div id="game">
 <canvas id="c" width="520" height="920"></canvas>
 <div class="hud">
- <div class="hudtop"><div><div class="brand">NEON ARCADE // 08.2.1</div><div class="stats"><span class="pill" id="lives">♥ ♥ ♥</span><span class="pill" id="power">BONUS : AUCUN</span><span class="pill combo-pill" id="combo">COMBO ×0</span><span class="pill wave-pill" id="wave">VAGUE 1</span><span class="pill run-clock" id="runClock">CLASSIQUE</span></div></div><div><div class="score" id="score">0</div><div class="sub">SCORE</div></div></div>
+ <div class="hudtop"><div><div class="brand">NEON ARCADE // 08.3</div><div class="stats"><span class="pill" id="lives">♥ ♥ ♥</span><span class="pill" id="power">BONUS : AUCUN</span><span class="pill combo-pill" id="combo">COMBO ×0</span><span class="pill wave-pill" id="wave">VAGUE 1</span><span class="pill run-clock" id="runClock">CLASSIQUE</span></div></div><div><div class="score" id="score">0</div><div class="sub">SCORE</div></div></div>
  <div class="boss-hud hidden" id="bossHud"><div class="boss-title"><span id="bossName">BOSS</span><strong id="bossHealthText">100 / 100</strong></div><div class="boss-track"><i id="bossHealthFill"></i></div><div class="boss-hint">DÉCLENCHE L’ONDE POUR RENVOYER LES TIRS DU BOSS</div></div>
  <div class="bottom">GLISSE • SOURIS • FLÈCHES • ESPACE : ONDE</div>
 </div>
@@ -108,7 +108,7 @@ button.secondary{background:#172647;color:#d9e8ff;border:1px solid #82a8e955;box
  <div class="eyebrow">UN ARCADE GAME • SURVIS • PROGRESSE</div><h1>NEON <span>DODGE</span></h1>
  <p>Lis le terrain, enchaîne les esquives et déclenche une <strong>ONDE DE CHOC</strong> pour repousser les dangers et retourner les tirs ennemis. Chaque monde possède maintenant sa propre menace. Tiens le plus longtemps possible et maîtrise ton timing.</p>
  <div class="actions"><button id="start">JOUER</button><button class="secondary" id="how">COMMENT JOUER</button></div>
- <div class="menurow"><button class="secondary toggle" id="mode">MODE : CLASSIQUE</button><button class="secondary toggle" id="skin">SKIN : CYAN</button></div><div class="menurow"><button class="secondary toggle" id="locker">MON CASIER</button><button class="secondary toggle" id="missionsBtn">MISSIONS</button></div><div class="menurow"><button class="secondary toggle" id="worldBtn">MONDE : NÉON</button><button class="secondary toggle" id="leaderBtn">CLASSEMENT</button></div>
+ <div class="menurow"><button class="secondary toggle" id="mode">MODE : CLASSIQUE</button><button class="secondary toggle" id="skin">SKIN : CYAN</button></div><div class="menurow"><button class="secondary toggle" id="locker">MON CASIER</button><button class="secondary toggle" id="missionsBtn">MISSIONS</button></div><div class="menurow"><button class="secondary toggle" id="worldBtn">MONDE 1/4 : NÉON</button><button class="secondary toggle" id="leaderBtn">CLASSEMENT</button></div><div class="hint" id="worldProgress">DIFFICULTÉ : DÉBUTANT • BATS SENTINEL POUR DÉBLOQUER CYBERPUNK</div>
  <div class="menurow"><button class="secondary toggle" id="sound">SON : ON</button><button class="secondary toggle profile-edit" id="profileBtn">MON PROFIL</button></div>
  <div class="profile-box"><div class="profile-head"><span id="profileName">JOUEUR</span><span id="profileLevel">NIVEAU 1</span></div><div class="xp-track"><i class="xp-fill" id="xpFill"></i></div><div class="profile-foot"><span id="xpLabel">0 / 100 XP</span><span id="crystalLabel">✦ 0</span></div></div><div class="hint" id="bestmenu">RECORD : 0</div><div class="hint" id="daily">DÉFI DU JOUR : CHARGEMENT…</div><div class="hint" id="collection">BOUTIQUE : COLLECTION DE PERSONNAGES</div>
 </div></div>
@@ -116,7 +116,7 @@ button.secondary{background:#172647;color:#d9e8ff;border:1px solid #82a8e955;box
 <div class="overlay hidden" id="leaderboardView"><div class="panel"><div class="eyebrow">TES MEILLEURES PARTIES</div><h1>TOP <span>SCORES</span></h1><div class="cloud-status" id="cloudStatus">CLASSEMENT LOCAL • FIREBASE À CONFIGURER</div><div id="leaderRows"></div><button class="secondary" id="closeLeader">RETOUR</button></div></div><div class="overlay hidden" id="missionsView"><div class="panel"><div class="eyebrow">OBJECTIFS QUOTIDIENS</div><h1>TES <span>MISSIONS</span></h1><div class="crystal-total" id="missionWallet">✦ 0 CRISTAUX</div><div class="mission-list" id="missionList"></div><button class="secondary" id="closeMissions">RETOUR</button></div></div>
 <div class="overlay hidden" id="pause"><div class="panel"><div class="eyebrow">PAUSE</div><h1>REPRENDS <span>TON SOUFFLE</span></h1><p>La partie est suspendue.</p><div class="actions"><button id="resume">REPRENDRE</button><button class="secondary" id="quit">QUITTER</button></div></div></div>
 <div class="overlay hidden" id="end"><div class="panel"><div class="eyebrow">FIN DE PARTIE</div><h1 id="endtitle">BIEN JOUÉ</h1><div class="result">Score : <strong id="final">0</strong><br>Record : <strong id="record">0</strong><br>Orbes collectées : <strong id="collected">0</strong><br>Esquives parfaites : <strong id="nearMissStat">0</strong><br>Meilleur combo : <strong id="bestComboStat">0</strong><br>Obstacles traversés : <strong id="phaseStat">0</strong><br>Boss : <strong id="bossResult">NON RENCONTRÉ</strong><br>Expérience gagnée : <strong id="runXP">+0 XP</strong><br>Niveau : <strong id="runLevel">1</strong></div><p id="mission">Encore une partie pour battre ton record ?</p><div class="actions"><button id="retry">REJOUER</button><button class="secondary" id="home">MENU</button></div></div></div>
-<div class="overlay hidden" id="help"><div class="panel"><div class="eyebrow">RÈGLES</div><h1>COMMENT <span>JOUER</span></h1><p>Déplace-toi avec la souris, ton doigt ou les flèches. Appuie sur ESPACE ou sur le bouton ONDE pour libérer une onde d’énergie autour de ton personnage. Elle repousse les obstacles proches et renvoie les projectiles du boss vers lui. Le timing est essentiel : déclenche-la juste avant que les attaques t’atteignent. Attention aux projectiles traqueurs : ils corrigent légèrement leur trajectoire pour te suivre. Le boss arrive après environ 42 secondes.</p>
+<div class="overlay hidden" id="help"><div class="panel"><div class="eyebrow">RÈGLES</div><h1>COMMENT <span>JOUER</span></h1><p>Déplace-toi avec la souris, ton doigt ou les flèches. Appuie sur ESPACE ou sur le bouton ONDE pour libérer une onde d’énergie autour de ton personnage. Elle repousse les obstacles proches et renvoie les projectiles du boss vers lui. Le timing est essentiel : déclenche-la juste avant que les attaques t’atteignent. Attention aux projectiles traqueurs : ils corrigent légèrement leur trajectoire pour te suivre. Les boss arrivent après 60 secondes en mode Classique, Hardcore ou Sans bonus. Le mode 60 secondes reste un défi de score sans boss.</p>
 <div class="eyebrow">LES BONUS — CE QU'ILS FONT</div>
 <div class="power-legend">
  <div class="power-item"><b>✦ POINTS +35</b>Ajoute immédiatement des points au score.</div>
@@ -143,6 +143,12 @@ const bossProfiles=[
  {name:'SINGULARITÉ',title:'LE CŒUR DU NÉANT',color:'#b99aff',hint:'ORBES COURBÉES • ONDE POUR RENVOYER'},
  {name:'MAGMA CORE',title:'LE COLOSSE EN FUSION',color:'#ff743d',hint:'SALVES INCANDESCENTES • ONDE POUR RENVOYER'}
 ];
+const worldDifficulty=['DÉBUTANT','INTERMÉDIAIRE','AVANCÉ','EXPERT'];
+// La progression est séquentielle : chaque boss vaincu débloque le monde suivant.
+let unlockedWorld=Math.max(0,Math.min(worlds.length-1,Math.floor(Number(localStorage.getItem('nd8unlockedWorld')||0)||0)));
+world=Math.max(0,Math.min(unlockedWorld,Math.floor(Number(world)||0)));
+localStorage.setItem('nd8unlockedWorld',String(unlockedWorld));
+localStorage.setItem('nd4world',String(world));
 const dayKey=(()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 const dailyTarget=[250,400,550][dayKey.split('-').join('').split('').reduce((a,v)=>a+Number(v),0)%3];
 let dailyDone=localStorage.getItem('nd3daily')===dayKey;
@@ -167,7 +173,12 @@ function refreshProfile(){const info=getLevelInfo();$('profileName').textContent
 function editProfile(){const proposed=window.prompt('Choisis ton pseudo (16 caractères maximum) :',profileName);if(proposed===null)return;const cleaned=proposed.trim().replace(/[<>]/g,'').slice(0,16);if(!cleaned){window.alert('Le pseudo ne peut pas être vide.');return}profileName=cleaned;localStorage.setItem('nd5profile',profileName);refreshProfile()}
 function modeLabel(){return gameModes.find(v=>v.id===mode)?.label||'CLASSIQUE'}
 function refreshModeButton(){$('mode').textContent='MODE : '+modeLabel()}
-function refreshMenu(){$('bestmenu').textContent='RECORD : '+best;$('daily').textContent='DÉFI DU JOUR : '+(dailyDone?'✓ VALIDÉ': 'ATTEINS '+dailyTarget+' POINTS')+' • RENOUVELÉ DEMAIN';refreshProfile();refreshModeButton()}
+function refreshWorldButton(){
+ $('worldBtn').textContent='MONDE '+(world+1)+'/4 : '+worlds[world].name;
+ if(unlockedWorld>=worlds.length-1){$('worldProgress').textContent='DIFFICULTÉ : '+worldDifficulty[world]+' • 4/4 MONDES DÉBLOQUÉS'}
+ else{$('worldProgress').textContent='DIFFICULTÉ : '+worldDifficulty[world]+' • '+(unlockedWorld+1)+'/4 DÉBLOQUÉ(S) • BATS '+bossProfiles[unlockedWorld].name+' POUR '+worlds[unlockedWorld+1].name}
+}
+function refreshMenu(){$('bestmenu').textContent='RECORD : '+best;$('daily').textContent='DÉFI DU JOUR : '+(dailyDone?'✓ VALIDÉ': 'ATTEINS '+dailyTarget+' POINTS')+' • RENOUVELÉ DEMAIN';refreshProfile();refreshModeButton();refreshWorldButton()}
 const skins=[
  {name:'BRIK',color:'#9AA39B',shape:'brik',cost:0,rarity:'COMMUN',tier:'common'},
  {name:'BLOB',color:'#B9C990',shape:'blob',cost:35,rarity:'COMMUN',tier:'common'},
@@ -343,7 +354,7 @@ function addBossShot(angle,speed,type='pulse',curve=0,seeker=false){
 }
 function fireBossVolley(){
  if(!boss||!player)return;
- const dx=player.x-boss.x,dy=player.y-boss.y,base=Math.atan2(dy,dx),phaseTwo=boss.hp<=50;
+ const dx=player.x-boss.x,dy=player.y-boss.y,base=Math.atan2(dy,dx),phaseTwo=boss.hp<=150;
  if(boss.world===0){
   // SENTINEL : tirs d'énergie précisément dirigés, puis éventail serré.
   const offsets=phaseTwo?[-.24,0,.24]:[0];
@@ -370,16 +381,22 @@ function fireBossVolley(){
 }
 function defeatBoss(){
  if(!boss||bossDefeated)return;
+ const defeatedWorld=boss.world;
  bossDefeated=true;boss=null;bossShots=[];
  crystals+=75;localStorage.setItem('nd3crystals',String(crystals));
  unlockAchievement('bossSlayer');
  showPopup(W/2,H*.34,'BOSS VAINCU • +75 ✦','#ffd166',2);
+ if(defeatedWorld===unlockedWorld&&unlockedWorld<worlds.length-1){
+  unlockedWorld++;
+  localStorage.setItem('nd8unlockedWorld',String(unlockedWorld));
+  showPopup(W/2,H*.43,worlds[unlockedWorld].name+' DÉBLOQUÉ !','#62efff',2.4);
+ }
  puff(W/2,150,'#ffd166',42);shake=Math.max(shake,7);
  beep(1180,.25,'triangle',.05);
  refreshMenu();refreshCollection();updateBossHud();
 }
 function updateBoss(dt){
- if(!bossSpawned&&time>=42){
+ if(!bossSpawned&&mode!=='timeTrial'&&time>=60){
   bossSpawned=true;bossWarning=2.6;
   showPopup(W/2,H*.30,'ALERTE • SIGNATURE BOSS DÉTECTÉE','#ff8bbd',1.8);
   beep(180,.28,'sawtooth',.04);
@@ -387,7 +404,7 @@ function updateBoss(dt){
  if(bossWarning>0){
   bossWarning=Math.max(0,bossWarning-dt);
   if(bossWarning===0&&!boss){
-   boss={x:W/2,y:145,r:48,hp:100,maxHp:100,age:0,attackClock:1.15,flash:0,world,attackPulse:0};
+   boss={x:W/2,y:145,r:48,hp:300,maxHp:300,age:0,attackClock:1.15,flash:0,world,attackPulse:0};
    bossShots=[];
    showPopup(W/2,H*.28,'BOSS • L’ONDE RENVOIE SES TIRS','#ffb5d3',1.8);
    updateBossHud();
@@ -703,7 +720,19 @@ window.addEventListener('keyup',e=>keys[e.key]=false);
 function resume(){state='playing';show('')}
 $('mode').onclick=()=>{let index=gameModes.findIndex(v=>v.id===mode);mode=gameModes[(index+1)%gameModes.length].id;refreshModeButton();const info=gameModes.find(v=>v.id===mode);$('daily').textContent=info.desc+' • '+(mode==='timeTrial'?'60 secondes chrono':'mode sélectionné');beep(580,.07)};
 $('profileBtn').onclick=editProfile;
-$('worldBtn').textContent='MONDE : '+worlds[world].name;$('worldBtn').onclick=()=>{world=(world+1)%worlds.length;localStorage.setItem('nd4world',world);$('worldBtn').textContent='MONDE : '+worlds[world].name;beep(600,.08)};$('leaderBtn').onclick=()=>{renderLocalLeaderboard();show('leaderboardView');refreshLeaderboard()};$('closeLeader').onclick=()=>show('menu');
+refreshWorldButton();$('worldBtn').onclick=()=>{
+ if(world<unlockedWorld){world++}
+ else if(unlockedWorld>=worlds.length-1){world=0}
+ else{
+  const next=worlds[unlockedWorld+1].name;
+  $('worldProgress').textContent='VERROUILLÉ • BATS '+bossProfiles[unlockedWorld].name+' POUR DÉBLOQUER '+next;
+  world=0;
+  localStorage.setItem('nd4world',String(world));
+  $('worldBtn').textContent='MONDE 1/4 : '+worlds[world].name;
+  beep(180,.12,'square',.025);return;
+ }
+ localStorage.setItem('nd4world',String(world));refreshWorldButton();beep(600,.08)
+};$('leaderBtn').onclick=()=>{renderLocalLeaderboard();show('leaderboardView');refreshLeaderboard()};$('closeLeader').onclick=()=>show('menu');
 $('locker').onclick=()=>{refreshLocker();show('lockerView')};
 $('closeLocker').onclick=()=>show('menu');
 $('missionsBtn').onclick=()=>{refreshMissions();show('missionsView')};
